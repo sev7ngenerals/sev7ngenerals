@@ -17,6 +17,8 @@
 <main class="card wide">
 <h2>Player profile</h2>
 <div class="tiles"><div><small>Name</small><b id="name"></b></div><div><small>Email</small><b id="mail"></b></div><div><small>Member since</small><b id="since"></b></div></div>
+<div id="stats" class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:12px"><div><small>Matches</small><b id="matches"></b></div><div><small>Wins</small><b id="wins"></b></div><div><small>K/D</small><b id="kd"></b></div><div><small>Rank</small><b id="rank"></b></div></div>
+<div class="tiles" style="margin-top:12px"><div><small>Clan</small><b id="clan"></b></div><div><small>Division game</small><b id="game"></b></div><div><small>Role</small><b id="role"></b></div></div>
 <button class="btn" type="button" id="back">Back to my page</button>
 </main>
 <main class="card wide">
@@ -49,6 +51,11 @@ meter($('p'));
   $('mail').textContent = user.email;
   $('since').textContent = new Date(user.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
   $('tag').value = bareTag(me.gamer_tag);
+  $('matches').textContent = me.matches; $('wins').textContent = me.wins; $('kd').textContent = me.kd_ratio; $('rank').textContent = me.rank;
+  $('clan').textContent = me.approved ? me.clan : 'Not a member yet';
+  $('game').textContent = me.approved ? me.main_game : 'Apply to choose a roster';
+  $('role').textContent = me.approved ? me.role : 'Applicant';
+  $('stats').hidden = !me.approved;
   const showPhoto = url => { if (url) { $('avatar').src = url; $('avatar').hidden = false; } };
   showPhoto(me.avatar_url);
   const tell = t => $('edit-msg').textContent = t;
