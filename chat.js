@@ -281,6 +281,11 @@ const RELAY = [
     log.insertBefore(row, [...log.children].find(c => Number(c.dataset.id) > m.id) || null);
     log.scrollTop = log.scrollHeight;
   };
+  // 24 sec, 3 min 5 sec, 1 hr 12 min
+  const lasted = total => {
+    const t = Math.max(1, total), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+    return (h ? [h + ' hr', m && m + ' min'] : [m && m + ' min', sec && sec + ' sec']).filter(Boolean).join(' ');
+  };
   // Draws each call from its "started" and "ended" records
   const paintCalls = () => {
     const calls = [...log.querySelectorAll('.event')], group = !room.startsWith('dm:');
@@ -300,8 +305,8 @@ const RELAY = [
       const time = new Date(+d.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       let title = `${group ? 'Group ' : ''}${kind} call`;
       title = title[0].toUpperCase() + title.slice(1);
-      let detail = live ? 'Tap to join' : secs > 0 ? (secs < 60 ? `${secs} sec` : `${Math.round(secs / 60)} min`) : time;
-      if (missed) { title = mine ? title : `Missed ${group ? 'group ' : ''}${kind} call`; detail = mine ? `No answer · ${time}` : time; }
+      let detail = live ? 'Tap to join' : end ? lasted(secs) : time;
+      if (missed) { title = mine ? title : `Missed ${group ? 'group ' : ''}${kind} call`;  }
       const red = missed && !mine;
       const path = red ? `${I.call}M15 4l5 5M20 4l-5 5` : live ? I.call : `${I.call}${mine ? 'M15 9l5-5M15 4h5v5' : 'M20 4l-5 5M15 4v5h5'}`;
       const head = el('div', 'chead'), badge = el('span', `cicon${red ? ' missed' : live ? ' live' : ''}`), words = el('div');
