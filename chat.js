@@ -143,6 +143,18 @@ const RELAY = [
   /* camera and shared screen are shown whole, in their own shape */
   .tile.cam video,.tile.screen video{object-fit:contain}
   .tile.mirror video{transform:scaleX(-1)}
+  #ch{padding-left:230px}#ch.full{padding-left:0}
+  #rooms{position:absolute;left:0;top:0;bottom:0;width:230px;overflow-y:auto;border-right:1px solid #3a3743;padding:8px}
+  #rooms h3{margin:4px 8px 10px;font-size:20px;color:#fff}
+  #ch #rooms button{display:flex;justify-content:flex-start;gap:10px;width:100%;padding:8px;border-radius:10px;text-align:left}
+  #ch #rooms button.on{background:#3b2a55}
+  #ch #rooms button.new::after{content:'●';color:#a855f7;margin-left:auto}
+  #rooms .face{width:42px;height:42px}
+  #title{margin-right:auto;align-self:center;color:#fff}
+  #ring{position:fixed;inset:0;z-index:200;background:#111f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;text-align:center}
+  #ring button{border:0;border-radius:99px;padding:16px 30px;color:#fff;margin:0 14px;cursor:pointer;background:#1877f2}
+  #ring button.no{background:#c93b45}
+  @media (max-width:700px){#ch{padding-left:0}#rooms{position:static;width:auto;display:flex;flex:none;overflow-x:auto;border:0}#rooms h3{display:none}#ch #rooms button{width:auto;flex:none}}
   </style>`);
 
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -158,10 +170,10 @@ const RELAY = [
   };
   const button = (id, name, label, extra = '') => `<button type="button" id="${id}" aria-label="${label}" title="${label}" ${extra}>${icon(I[name])}</button>`;
 
-  document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section id="ch">
-    <div class="top">${button('back', 'call', 'Return to call', 'hidden')}${button('top-call', 'call', 'Voice call')}${button('video-call', 'cam', 'Video call')}</div>
+  document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section id="ch"><nav id="rooms" aria-label="Chats"></nav>
+    <div class="top"><b id="title"></b>${button('back', 'call', 'Return to call', 'hidden')}${button('top-call', 'call', 'Voice call')}${button('video-call', 'cam', 'Video call')}</div>
     <div id="call" hidden><div id="tiles"></div><button type="button" id="call-hear" hidden>Tap to hear</button>
-      <div class="foot"><span><span id="clock"></span> | ${esc(me.main_game)}</span>
+      <div class="foot"><span><span id="clock"></span> | <span id="where"></span></span>
         <div class="bar">${button('call-mute', 'mic', 'Mute')}${button('cam', 'cam', 'Camera')}${button('screen', 'screen', 'Share screen')}${button('heart', 'heart', 'Send a heart')}${button('call-deaf', 'deaf', 'Deafen')}${button('call-leave', 'call', 'Leave call')}</div>
         <button type="button" id="to-chat" class="side-btn" aria-label="Open chat">${icon(I.chat)}<b id="people">1</b></button></div></div>
     <p id="call-info" role="status"></p>
@@ -173,6 +185,7 @@ const RELAY = [
       ${button('rec', 'mic', 'Record a voice message')}<button id="send" aria-label="Send" title="Send">${icon(I.send)}</button>
     </form><div id="call-audio" hidden></div></section>`);
   const $ = id => document.getElementById(id);
+  let room = me.main_game;
   const picture = url => `url(${JSON.stringify(url)})`;
   if (me.avatar_url) $('call').style.setProperty('--me', picture(me.avatar_url));
   const log = $('chat-log'), seen = new Set(), files = () => sb.storage.from('chat');
@@ -181,7 +194,7 @@ const RELAY = [
   const face = (name, url) => url ? Object.assign(el('img', 'face'), { src: url, alt: '' }) : el('span', 'face', bareTag(name).slice(0, 1).toUpperCase());
 
   const show = m => {
-    if (seen.has(m.id) || m.game !== me.main_game) return;
+    if (seen.has(m.id) || m.game !== room) return;
     seen.add(m.id);
     if (m.kind === 'call' || m.kind === 'call_end') return showEvent(m);
     const mine = m.user_id === me.id, row = el('div', mine ? 'row mine' : 'row'), col = el('div', 'col');
@@ -231,6 +244,14 @@ const RELAY = [
       };
       row.append(join_);
     }
+    else {
+      const start = [...log.querySelectorAll('.event[data-kind="call"]')].at(-1);
+      const secs = start ? Math.round((row.dataset.at - start.dataset.at) / 1000) : 0;
+      if (secs > 0) row.append(el('span', '', secs < 60 ? `${secs} secs` : `${Math.round(secs / 60)} min`));
+      const again = Object.assign(el('button', 'join', 'Call again'), { type: 'button' });
+      again.onclick = () => { if (!channel) { wantCamera = video; join(); } };
+      row.append(again);
+    }
     log.insertBefore(row, [...log.children].find(c => Number(c.dataset.id) > m.id) || null);
     log.scrollTop = log.scrollHeight;
   };
@@ -248,24 +269,23 @@ const RELAY = [
     calls.forEach((r, i) => { const b = r.querySelector('.join'); if (b) b.hidden = i !== calls.length - 1; });
   }).observe(log, { childList: true });
   const history = async () => {
-    const { data, error } = await sb.from('chat').select('*').order('id', { ascending: false }).limit(50);
+    const { data, error } = await sb.from('chat').select('*').eq('game', room).order('id', { ascending: false }).limit(50);
     if (error) return note('Could not load chat. Check that chat.sql was run.');
     data.reverse().forEach(show);
   };
-  sb.channel('chat-db').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat' }, e => show(e.new))
+  sb.channel('chat-db').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat' }, e => incoming(e.new))
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat' }, e => log.querySelector(`[data-id="${Number(e.old.id)}"]`)?.remove())
     .subscribe(status => { if (status === 'SUBSCRIBED') history(); });
-  history();
 
   const post = async row => {
-    const { data, error } = await sb.from('chat').insert(row).select().single();
+    const { data, error } = await sb.from('chat').insert({ ...row, game: room }).select().single();
     note(error?.message);
     if (!error) show(data);
     return !error;
   };
   const sendFile = async (blob, kind, ext) => {
     note('Sending...');
-    const path = `${me.main_game}/${me.id}/${crypto.randomUUID()}.${ext}`;
+    const path = `${room}/${me.id}/${crypto.randomUUID()}.${ext}`;
     const { error } = await files().upload(path, blob, { contentType: blob.type });
     if (error) return note(error.message);
     if (!await post({ kind, path, body: kind === 'image' ? 'Photo' : 'Voice message' })) await files().remove([path]);
@@ -502,7 +522,7 @@ const RELAY = [
     try { mic = clarify(raw); } catch { mic = raw; }
     muted = deaf = false; toggles(); listen(myId, mic);
     await sb.realtime.setAuth();
-    channel = sb.channel(`voice:${me.main_game}`, { config: { private: true, presence: { key: myId } } });
+    channel = sb.channel(`voice:${room}`, { config: { private: true, presence: { key: myId } } });
     channel.on('broadcast', { event: 'signal' }, e => handle(e.payload))
       .on('broadcast', { event: 'heart' }, e => pop(e.payload.from))
       .on('presence', { event: 'sync' }, () => channel && sync())
@@ -519,6 +539,52 @@ const RELAY = [
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') leave('Could not join the call. Check that chat.sql was run.');
       });
   };
+  // Chat list: the game group, then one private chat per member
+  const { data: members, error: listError } = await sb.rpc('members');
+  if (listError) note('Could not load members. Run dm.sql.');
+  const dmRoom = id => 'dm:' + [me.id, id].sort().join(':');
+  const chats = [{ room: me.main_game, name: `${me.main_game} group` },
+    ...(members || []).filter(p => p.id !== me.id).map(p => ({ room: dmRoom(p.id), name: p.gamer_tag, avatar: p.avatar_url }))];
+  const find = r => chats.find(c => c.room === r);
+  const item = r => $('rooms').querySelector(`[data-room="${CSS.escape(r)}"]`);
+  const openRoom = async r => {
+    if (r !== room) {
+      if (channel || inCall) await leave();
+      room = r; seen.clear(); log.replaceChildren(); $('call-info').textContent = ''; note();
+      history();
+    }
+    $('title').textContent = $('where').textContent = find(r)?.name || '';
+    $('rooms').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.room === r));
+    item(r)?.classList.remove('new');
+  };
+  $('rooms').append(el('h3', '', 'Chats'), ...chats.map(c => {
+    const b = Object.assign(el('button'), { type: 'button', onclick: () => openRoom(c.room) });
+    b.dataset.room = c.room;
+    b.append(face(c.name, c.avatar), el('span', '', c.name));
+    return b;
+  }));
+  openRoom(room); history();
+  let ringing;
+  const stopRing = () => { ringing?.remove(); ringing = null; };
+  function incoming(m) {
+    show(m);
+    if (m.user_id === me.id) return;
+    if (m.game !== room) item(m.game)?.classList.add('new');
+    if (m.kind === 'call_end' && ringing?.dataset.room === m.game) stopRing();
+    if (m.kind !== 'call' || channel || !find(m.game)) return;
+    stopRing();
+    const box = ringing = Object.assign(el('div'), { id: 'ring' });
+    box.dataset.room = m.game;
+    const yes = Object.assign(el('button', '', 'Accept'), { type: 'button' });
+    const no = Object.assign(el('button', 'no', 'Decline'), { type: 'button' });
+    yes.onclick = async () => { stopRing(); await openRoom(m.game); showCall(false); wantCamera = m.body === 'video'; join(); };
+    no.onclick = stopRing;
+    const actions = el('div'); actions.append(no, yes);
+    box.append(face(m.name, m.avatar), el('h2', '', m.name), el('p', '', `Incoming ${m.body === 'video' ? 'video' : 'voice'} call · ${find(m.game).name}`), actions);
+    document.body.append(box);
+    setTimeout(() => ringing === box && stopRing(), 30000);
+  }
+
   $('top-call').onclick = () => { wantCamera = false; join(); };
   $('video-call').onclick = () => { wantCamera = true; join(); };
   $('call-mute').onclick = () => {
