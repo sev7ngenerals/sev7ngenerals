@@ -20,6 +20,16 @@
 <button class="btn" type="button" id="back">Back to my page</button>
 </main>
 <main class="card wide">
+<h2>Edit profile</h2>
+<form id="edit">
+<img id="avatar" alt="Your profile picture" hidden style="width:96px;height:96px;border-radius:50%;object-fit:cover">
+<label>Name (SΞVG | is added for you)<input id="tag" required maxlength="30"></label>
+<label>Profile picture (JPG, PNG or WebP, up to 10 MB)<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button class="btn main">Save profile</button>
+</form>
+<p id="edit-msg" class="msg" role="status"></p>
+</main>
+<main class="card wide">
 <h2>Change password</h2>
 <form id="f">
 <label>Current password<input id="old" type="password" required autocomplete="current-password"></label>
@@ -38,6 +48,44 @@ meter($('p'));
   $('name').textContent = me.gamer_tag;
   $('mail').textContent = user.email;
   $('since').textContent = new Date(user.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+  $('tag').value = bareTag(me.gamer_tag);
+  const showPhoto = url => { if (url) { $('avatar').src = url; $('avatar').hidden = false; } };
+  showPhoto(me.avatar_url);
+  const tell = t => $('edit-msg').textContent = t;
+  // Crop to a square and shrink before uploading
+  const shrink = async file => {
+    const img = await createImageBitmap(file);
+    const side = Math.min(img.width, img.height), canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#120521'; g.fillRect(0, 0, 512, 512);
+    g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
+    return new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.9));
+  };
+  $('edit').onsubmit = async e => {
+    e.preventDefault();
+    const name = bareTag($('tag').value), tag = clanTag(name), file = $('photo').files[0];
+    if (!name) return tell('Enter a name.');
+    if (file && file.size > 10485760) return tell('That picture is over 10 MB.');
+    tell('Saving...');
+    if (tag !== me.gamer_tag) {
+      const { error } = await sb.rpc('update_me', { tag, game: me.main_game });
+      if (error) return tell(/duplicate/i.test(error.message) ? 'That name is taken.' : error.message);
+      me.gamer_tag = tag; $('name').textContent = tag;
+    }
+    if (file) {
+      const path = `${me.id}/avatar`, bucket = sb.storage.from('avatars');
+      let photo;
+      try { photo = await shrink(file); } catch { return tell('That file is not a readable picture.'); }
+      const up = await bucket.upload(path, photo, { upsert: true, contentType: 'image/jpeg' });
+      if (up.error) return tell(up.error.message);
+      const url = `${bucket.getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+      const { error } = await sb.rpc('set_avatar', { url });
+      if (error) return tell(error.message);
+      showPhoto(url); $('photo').value = '';
+    }
+    tell('Profile saved.');
+  };
   $('back').onclick = () => location.href = pageFor(me.role);
   $('f').onsubmit = async e => {
     e.preventDefault();
