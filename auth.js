@@ -1,20 +1,34 @@
-const sb = window.supabase.createClient('https://tlxljqhdtphpunzeyiqf.supabase.co','sb_publishable_tBxZjoti6C9OYbD9GqN-kA_K9bmv5dE');
-const GAMES = ['ROS Legacy','Valorant','Mobile Legends','CS2','Call of Duty'];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const pageFor = r => r === 'Admin' ? 'admin.html' : r === 'Leader' ? 'leader.html' : 'member.html';
-// Clan tag added to every name: type "YKM", get "SΞVG | YKM"
-const bareTag = s => String(s ?? '').replace(/^\s*S[ΞE]VG\s*\|\s*/i, '').trim();
-const clanTag = s => `SΞVG | ${bareTag(s)}`;
+// Shared by every page: Supabase connection, sign-in checks and name helpers
+const sb = supabase.createClient('https://kutbdrxdhcgbefishgoj.supabase.co', 'sb_publishable_EAeMAM_fNUzqxb6W5L2Ypg_d0ptUYx1');
+
+const GAMES = ['ROS Legacy', 'Valorant', 'Mobile Legends', 'CS2', 'Call of Duty'];
+
+// Makes text safe to put inside HTML
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// "SΞVG | NAME" <-> "NAME"
+const bareTag = v => String(v ?? '').replace(/^\s*S[ΞE]VG?\s*\|\s*/i, '').trim();
+const clanTag = v => `SΞVG | ${bareTag(v)}`;
+
+const pageFor = role => role === 'Admin' ? 'admin.html' : role === 'Leader' ? 'leader.html' : 'member.html';
+
+// The signed-in person's profile, or null
 async function getProfile() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
   const { data } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
   return data;
 }
+
+// Sends visitors who may not see a page somewhere else. No roles listed = any signed-in account
 async function requireRole(...roles) {
   const p = await getProfile();
   if (!p) { location.href = 'login.html'; return null; }
   if (roles.length && !roles.includes(p.role)) { location.href = pageFor(p.role); return null; }
   return p;
 }
-async function logout() { await sb.auth.signOut(); location.href = 'login.html'; }
+
+async function logout() {
+  await sb.auth.signOut();
+  location.href = 'login.html';
+}
