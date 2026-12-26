@@ -37,28 +37,13 @@
       <a href="leader.html" class="block text-center px-4 py-3 rounded-lg font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Open Leader Dashboard</a>
     </div>
 
-    <div class="glass-card rounded-2xl p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-      <div><div id="stat-matches" class="font-display font-bold text-3xl text-white">0</div><div class="text-[10px] uppercase tracking-widest text-purple-300">Matches</div></div>
-      <div><div id="stat-wins" class="font-display font-bold text-3xl text-fuchsia-400">0</div><div class="text-[10px] uppercase tracking-widest text-purple-300">Wins</div></div>
-      <div><div id="stat-kd" class="font-display font-bold text-3xl text-purple-200">0.00</div><div class="text-[10px] uppercase tracking-widest text-purple-300">K/D</div></div>
-      <div><div id="stat-rank" class="font-display font-bold text-2xl text-white">Rookie I</div><div class="text-[10px] uppercase tracking-widest text-purple-300">Rank</div></div>
-    </div>
-
-    <div class="glass-card rounded-2xl p-6 space-y-2 text-sm">
-      <div class="flex justify-between"><span class="text-purple-300">Clan</span><span id="info-clan" class="font-semibold">SΞVG</span></div>
-      <div class="flex justify-between"><span class="text-purple-300">Division Game</span><span id="info-game" class="font-semibold">ROS Legacy</span></div>
-      <div class="flex justify-between"><span class="text-purple-300">Role</span><span id="info-role" class="font-semibold">User</span></div>
-    </div>
   </div>
 
   <script>
 async function loadProfile() {
   const p = await requireRole(); if (!p) return;
   const set = (id, v) => document.getElementById(id).textContent = v;
-  set('member-tag', p.gamer_tag); set('stat-matches', p.matches); set('stat-wins', p.wins); set('stat-kd', p.kd_ratio);
-  set('stat-rank', p.rank); set('info-clan', p.clan); set('info-game', p.main_game); set('info-role', p.approved ? p.role : 'Applicant');
-  if (!p.approved) { set('info-clan', 'Not a member yet'); set('info-game', 'Apply to choose a roster'); }
-  document.getElementById('stat-matches').closest('.glass-card').hidden = !p.approved;
+  set('member-tag', p.gamer_tag);
   // Appears within 15 seconds of an admin making this account a Leader
   document.getElementById('go-leader').classList.toggle('hidden', !['Leader','Admin'].includes(p.role));
   const form = document.getElementById('apply');
