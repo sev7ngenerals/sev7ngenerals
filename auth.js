@@ -22,7 +22,10 @@ async function getProfile() {
 
 // Sends visitors who may not see a page somewhere else. No roles listed = any signed-in account
 async function requireRole(...roles) {
-  const p = await getProfile();
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.href = 'login.html'; return null; }
+  const { data: p, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  if (error) return null; // weak connection: stay on this page
   if (!p) { location.href = 'login.html'; return null; }
   if (roles.length && !roles.includes(p.role)) { location.href = pageFor(p.role); return null; }
   return p;

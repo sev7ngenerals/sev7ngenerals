@@ -10,7 +10,11 @@ window.addToCart = name => { item = name; document.getElementById('order-item').
 document.getElementById('order-form').onsubmit = async e => {
   e.preventDefault();
   const { error } = await sb.from('orders').insert({ item, ...Object.fromEntries(new FormData(e.target)) });
-  if (!error) { e.target.reset(); order.close(); }
+  if (!error) {
+    e.target.reset(); order.close();
+    const badge = document.getElementById('cart-badge');
+    badge.textContent = ++cartCount; badge.classList.remove('hidden');
+  }
   showToast(error ? 'Could not send. Please try again.' : 'Pre-order sent. We will contact you.');
 };
 window.handleNewsletter = async e => {

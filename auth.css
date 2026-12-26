@@ -27,3 +27,14 @@ html button.link{background:none;border:0;color:#c084fc;font-weight:700;font-siz
 .tiles div{border:1px solid var(--line);border-radius:8px;padding:14px;overflow-wrap:anywhere}
 .tiles small{display:block;color:var(--mute);text-transform:uppercase;font-size:11px;margin-bottom:6px}
 @media(max-width:480px){.card{padding:26px 20px}.rules{grid-template-columns:1fr}}
+
+/* Smooth page changes, matching the other pages */
+html{background:#08020f;color-scheme:dark}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:fade-out .45s ease both}
+::view-transition-new(root){animation:rise-in .8s cubic-bezier(.16,1,.3,1) both}
+@keyframes fade-out{to{opacity:0;filter:blur(6px)}}
+@keyframes rise-in{from{opacity:0;transform:translateY(14px)}}
+html body{animation:page-in .6s ease both}
+@keyframes page-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}html body{animation:none}}
