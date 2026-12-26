@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://tlxljqhdtphpunzeyiqf.supabase.co; object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SΞVG — Sign in</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="auth.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<script src="pw.js"></script>
+</head>
+<body>
+<main class="card">
+<a class="logo" href="index.html">SΞVG</a>
+<h1><span id="title">Sign in</span><small>/ Fill out the form</small></h1>
+<form id="f-login">
+<label>Gmail address<input id="email" type="email" required autocomplete="username"></label>
+<label>Password<input id="pass" type="password" required autocomplete="current-password"></label>
+<button class="btn main">Sign in</button>
+<button type="button" class="link" data-go="forgot">Forgot your password?</button>
+<button type="button" class="btn" data-go="register">Create an account</button>
+</form>
+<form id="f-register" hidden>
+<label>Name (SΞVG | is added for you)<input id="tag" type="text" required maxlength="30"></label>
+<label>Gmail address<input id="r-email" type="email" required ></label>
+<label>Password<input id="r-pass" type="password" required maxlength="64" autocomplete="new-password"></label>
+<label>Confirm password<input id="r-pass2" type="password" required autocomplete="new-password"></label>
+<button class="btn main">Create account</button>
+<button type="button" class="btn" data-go="login">Sign in</button>
+</form>
+<form id="f-forgot" hidden>
+<label>Gmail address<input id="f-email" type="email" required ></label>
+<button class="btn main">Send reset link</button>
+<button type="button" class="btn" data-go="login">Sign in</button>
+</form>
+<p id="msg" class="msg" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id), say = t => $('msg').textContent = t;
+const friendly = e => /email rate limit/i.test(e.message) ? 'Too many emails were sent just now. Please try again later.' : e.message;
+const titles = { login: 'Sign in', register: 'Create account', forgot: 'Reset password' };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+  for (const n in titles) $('f-' + n).hidden = n !== b.dataset.go;
+  $('title').textContent = titles[b.dataset.go]; say('');
+});
+meter($('r-pass'));
+const enter = async () => {
+  const p = await getProfile();
+  if (!p) return say('This account has no clan profile. Ask an admin.');
+  location.href = pageFor(p.role);
+};
+$('f-login').onsubmit = async e => {
+  e.preventDefault(); say('Signing in...');
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  if (error) return say(friendly(error));
+  enter();
+};
+$('f-register').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('r-email').value.trim(), password = $('r-pass').value;
+  if (!/@gmail\.com$/i.test(email)) return say('Please use a Gmail address.');
+  if (!bareTag($('tag').value)) return say('Type your name.');
+  if (!strong(password)) return say('Your password does not meet all four rules.');
+  if (password !== $('r-pass2').value) return say('The passwords do not match.');
+  say('Creating account...');
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { gamer_tag: clanTag($('tag').value) } } });
+  if (error) return say(/already registered/i.test(error.message) ? 'That Gmail already has an account. Please sign in.' : /database error/i.test(error.message) ? 'That Gmail or name is already used.' : friendly(error));
+  if (data.user?.identities?.length === 0) return say('That Gmail already has an account. Please sign in.');
+  if (!data.session) {
+    const signIn = await sb.auth.signInWithPassword({ email, password });
+    if (signIn.error) return say('Account created. Check your Gmail to confirm it, then sign in.');
+  }
+  location.href = 'member.html';
+};
+$('f-forgot').onsubmit = async e => {
+  e.preventDefault(); say('Sending...');
+  const { error } = await sb.auth.resetPasswordForEmail($('f-email').value.trim(), { redirectTo: new URL('reset.html', location.href).href });
+  say(error ? friendly(error) : 'Check your email for the reset link.');
+};
+getProfile().then(p => { if (p) location.href = pageFor(p.role); });
+</script>
+</body>
+</html>
