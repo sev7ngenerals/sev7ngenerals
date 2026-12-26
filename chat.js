@@ -155,6 +155,21 @@ const RELAY = [
   #ring button{border:0;border-radius:99px;padding:16px 30px;color:#fff;margin:0 14px;cursor:pointer;background:#1877f2}
   #ring button.no{background:#c93b45}
   @media (max-width:700px){#ch{padding-left:0}#rooms{position:static;width:auto;display:flex;flex:none;overflow-x:auto;border:0}#rooms h3{display:none}#ch #rooms button{width:auto;flex:none}}
+  /* Messenger-style call cards */
+  #ch .row.event{flex-direction:column;align-items:flex-start;gap:4px;margin-top:14px;text-align:left}
+  #ch .row.event:hover{background:none}
+  #ch .row.event.mine{align-items:flex-end}
+  #ch .row.event.line,#ch .row.note{align-items:center;justify-content:center;font-size:12px;color:#96929f;text-align:center}
+  #ch .event[data-divider]::before,#ch .note[data-divider]::before{align-self:stretch;flex-basis:auto}
+  .sender{font-size:12px;color:#96929f;padding-left:6px}
+  .ccard{width:230px;max-width:100%;background:#303033;border-radius:20px;padding:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .chead{display:flex;align-items:center;gap:10px;text-align:left}
+  .cicon{width:42px;height:42px;border-radius:50%;background:#7d8089;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .cicon.missed{background:#ff453a}.cicon.live{background:#31a24c}
+  .chead b{display:block;color:#fff;font-size:15px}.chead small{display:block;color:#b0b0b6;font-size:13px}
+  #ch .ccard .join{width:100%;margin-top:10px;padding:10px;border-radius:12px;background:#56565a;color:#fff;font-weight:700}
+  #cmenu{position:fixed;inset:0;z-index:150;background:#000b;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  #ch #cmenu .del-me{width:230px;justify-content:space-between;padding:14px 16px;border-radius:14px;background:#252527;color:#ff7a72;font-size:15px}
   </style>`);
 
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -230,44 +245,89 @@ const RELAY = [
     log.insertBefore(row, [...log.children].find(c => Number(c.dataset.id) > m.id) || null);
     log.scrollTop = log.scrollHeight;
   };
-  // "Started a call" and "call ended" lines
+  // Call cards, styled like Messenger
+  const hiddenKey = `hidden-calls:${me.id}`;
+  const hiddenCalls = () => { try { return JSON.parse(localStorage.getItem(hiddenKey)) || []; } catch { return []; } };
+  const callBack = video => {
+    if (channel) return showCall(true);
+    wantCamera = video; join();
+  };
+  const closeMenu = () => $('cmenu')?.remove();
+  const openMenu = row => {
+    closeMenu();
+    const menu = Object.assign(el('div'), { id: 'cmenu', onclick: closeMenu });
+    const card = row.querySelector('.ccard').cloneNode(true);
+    card.querySelector('.join')?.remove();
+    const del = Object.assign(el('button', 'del-me'), { type: 'button' });
+    del.innerHTML = `<span>Delete for me</span>${icon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13')}`;
+    del.onclick = () => {
+      try { localStorage.setItem(hiddenKey, JSON.stringify([...hiddenCalls(), row.dataset.id].slice(-200))); } catch {}
+      row.hidden = true; closeMenu(); tidy();
+    };
+    menu.append(card, del);
+    $('ch').append(menu);
+  };
   const showEvent = m => {
-    const video = m.body === 'video', what = video ? 'video call' : 'voice call', row = el('div', 'row event');
-    Object.assign(row.dataset, { id: m.id, at: new Date(m.created_at).getTime(), user: '', kind: m.kind, type: m.body });
-    const time = new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    row.append(el('span', '', `${video ? '📹' : '📞'} ${m.kind === 'call' ? `${m.name} started a ${what}` : `${video ? 'Video' : 'Voice'} call ended`} · ${time}`));
-    if (m.kind === 'call') {
-      const join_ = Object.assign(el('button', 'join', video ? 'Join video call' : 'Join call'), { type: 'button' });
-      join_.onclick = () => {
-        if (channel) return showCall(true);
-        wantCamera = video; join();
-      };
-      row.append(join_);
-    }
-    else {
-      const start = [...log.querySelectorAll('.event[data-kind="call"]')].at(-1);
-      const secs = start ? Math.round((row.dataset.at - start.dataset.at) / 1000) : 0;
-      if (secs > 0) row.append(el('span', '', secs < 60 ? `${secs} secs` : `${Math.round(secs / 60)} min`));
-      const again = Object.assign(el('button', 'join', 'Call again'), { type: 'button' });
-      again.onclick = () => { if (!channel) { wantCamera = video; join(); } };
-      row.append(again);
-    }
+    const row = el('div', 'row event');
+    Object.assign(row.dataset, { id: m.id, at: new Date(m.created_at).getTime(), user: '', kind: m.kind,
+      type: m.body.startsWith('video') ? 'video' : 'voice', from: m.user_id, name: m.name, missed: m.body.endsWith('missed') ? '1' : '' });
+    row.hidden = hiddenCalls().includes(String(m.id));
+    let press;
+    const cancel = () => clearTimeout(press);
+    row.addEventListener('pointerdown', e => { if (e.target.closest('.ccard') && !e.target.closest('button')) press = setTimeout(() => openMenu(row), 500); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => row.addEventListener(n, cancel));
+    row.addEventListener('contextmenu', e => { if (e.target.closest('.ccard')) { e.preventDefault(); cancel(); openMenu(row); } });
     log.insertBefore(row, [...log.children].find(c => Number(c.dataset.id) > m.id) || null);
     log.scrollTop = log.scrollHeight;
   };
+  // Draws each call from its "started" and "ended" records
+  const paintCalls = () => {
+    const calls = [...log.querySelectorAll('.event')], group = !room.startsWith('dm:');
+    calls.forEach((row, i) => {
+      const d = row.dataset, video = d.type === 'video', kind = video ? 'video' : 'audio';
+      if (d.kind === 'call_end') {
+        const paired = calls[i - 1]?.dataset.kind === 'call';
+        row.classList.add('line');
+        row.textContent = paired && !group ? '' : 'The call ended.';
+        row.style.display = paired && !group ? 'none' : '';
+        return;
+      }
+      const end = calls[i + 1]?.dataset.kind === 'call_end' ? calls[i + 1] : null;
+      const live = !end && i === calls.length - 1, mine = d.from === me.id;
+      const missed = !!end?.dataset.missed;
+      const secs = end ? Math.round((end.dataset.at - d.at) / 1000) : 0;
+      const time = new Date(+d.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      let title = `${group ? 'Group ' : ''}${kind} call`;
+      title = title[0].toUpperCase() + title.slice(1);
+      let detail = live ? 'Tap to join' : secs > 0 ? (secs < 60 ? `${secs} sec` : `${Math.round(secs / 60)} min`) : time;
+      if (missed) { title = mine ? title : `Missed ${group ? 'group ' : ''}${kind} call`; detail = mine ? `No answer · ${time}` : time; }
+      const red = missed && !mine;
+      const path = red ? `${I.call}M15 4l5 5M20 4l-5 5` : live ? I.call : `${I.call}${mine ? 'M15 9l5-5M15 4h5v5' : 'M20 4l-5 5M15 4v5h5'}`;
+      const head = el('div', 'chead'), badge = el('span', `cicon${red ? ' missed' : live ? ' live' : ''}`), words = el('div');
+      badge.innerHTML = icon(path);
+      words.append(el('b', '', title), el('small', '', detail));
+      head.append(badge, words);
+      const card = el('div', 'ccard'), button_ = Object.assign(el('button', 'join', live ? 'Join call' : 'Call back'), { type: 'button' });
+      button_.onclick = () => callBack(video);
+      card.append(head, button_);
+      if (live) head.onclick = () => callBack(video);
+      row.classList.toggle('mine', mine);
+      row.replaceChildren(...(group && !mine ? [el('span', 'sender', d.name)] : []), card);
+    });
+  };
   // Date lines, and one header for messages sent close together
-  new MutationObserver(() => {
+  const tidy = () => {
+    paintCalls();
     let last;
-    [...log.children].forEach(r => {
+    [...log.children].filter(r => !r.hidden && r.style.display !== 'none').forEach(r => {
       const day = new Date(+r.dataset.at).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
       const newDay = !last || new Date(+last.dataset.at).toDateString() !== new Date(+r.dataset.at).toDateString();
       if (newDay) r.dataset.divider = day; else delete r.dataset.divider;
-      r.classList.toggle('cont', !newDay && last.dataset.user === r.dataset.user && r.dataset.at - last.dataset.at < 300000);
+      r.classList.toggle('cont', !newDay && !!r.dataset.user && last.dataset.user === r.dataset.user && r.dataset.at - last.dataset.at < 300000);
       last = r;
     });
-    const calls = [...log.querySelectorAll('.event')];
-    calls.forEach((r, i) => { const b = r.querySelector('.join'); if (b) b.hidden = i !== calls.length - 1; });
-  }).observe(log, { childList: true });
+  };
+  new MutationObserver(tidy).observe(log, { childList: true });
   const history = async () => {
     const { data, error } = await sb.from('chat').select('*').eq('game', room).order('id', { ascending: false }).limit(50);
     if (error) return note('Could not load chat. Check that chat.sql was run.');
@@ -457,9 +517,14 @@ const RELAY = [
   };
   const sync = () => {
     const ids = Object.keys(channel.presenceState());
+    if (ids.length > 1) answered = true;
     [...peers.keys()].filter(id => !ids.includes(id)).forEach(drop);
     if (!inCall && ids.includes(myId)) {
       inCall = true;
+      // "You joined the call." (shown on this screen only)
+      const joined = el('div', 'row note', 'You joined the call.');
+      Object.assign(joined.dataset, { at: Date.now(), user: '' });
+      setTimeout(() => { log.append(joined); log.scrollTop = log.scrollHeight; }, 800);
       if (ids.length === 1) post({ kind: 'call', body: wantCamera ? 'video' : 'voice' }); // first one in starts the call
     }
     ids.filter(id => id > myId && !peers.has(id)).forEach(id => offer(id));
@@ -501,7 +566,7 @@ const RELAY = [
     // The last person to leave ends the call
     if (!reason && inCall && channel && !Object.keys(channel.presenceState()).some(id => id !== myId)) {
       const started = [...log.querySelectorAll('.event')].at(-1);
-      post({ kind: 'call_end', body: started?.dataset.type || 'voice' });
+      post({ kind: 'call_end', body: `${started?.dataset.type || 'voice'}${answered ? '' : ' missed'}` });
     }
     inCall = false;
     [...peers.keys()].forEach(drop); meters.clear(); clearInterval(timer);
@@ -512,9 +577,9 @@ const RELAY = [
     muted = deaf = false; toggles(); controls(false); busy(false); $('call-hear').hidden = true;
     $('call-info').textContent = reason || '';
   };
-  let wantCamera = false;
+  let wantCamera = false, answered = false;
   const join = async () => {
-    busy(true); $('call-info').textContent = 'Connecting...';
+    answered = false; busy(true); $('call-info').textContent = 'Connecting...';
     ctx = new AudioContext();
     try { raw = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: true, channelCount: 1 } }); }
     catch { return leave('Allow microphone access to join the call.'); }
