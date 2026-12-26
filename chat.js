@@ -147,6 +147,7 @@ const RELAY = [
   #rooms{position:absolute;left:0;top:0;bottom:0;width:230px;overflow-y:auto;border-right:1px solid #3a3743;padding:8px}
   #rooms h3{margin:4px 8px 10px;font-size:20px;color:#fff}
   #ch #rooms button{display:flex;justify-content:flex-start;gap:10px;width:100%;padding:8px;border-radius:10px;text-align:left}
+  #ch #rooms button{padding:12px 14px}
   #ch #rooms button.on{background:#3b2a55}
   #ch #rooms button.new::after{content:'●';color:#a855f7;margin-left:auto}
   #rooms .face{width:42px;height:42px}
@@ -608,8 +609,8 @@ const RELAY = [
   const { data: members, error: listError } = await sb.rpc('members');
   if (listError) note('Could not load members. Run dm.sql.');
   const dmRoom = id => 'dm:' + [me.id, id].sort().join(':');
-  const chats = [{ room: me.main_game, name: `${me.main_game} group` },
-    ...(members || []).filter(p => p.id !== me.id).map(p => ({ room: dmRoom(p.id), name: p.gamer_tag, avatar: p.avatar_url }))];
+  const chats = [{ room: me.main_game, name: 'SΞV7N GENERALS' },
+    ...(members || []).filter(p => p.id !== me.id).map(p => ({ room: dmRoom(p.id), name: bareTag(p.gamer_tag) }))];
   const find = r => chats.find(c => c.room === r);
   const item = r => $('rooms').querySelector(`[data-room="${CSS.escape(r)}"]`);
   const openRoom = async r => {
@@ -625,7 +626,7 @@ const RELAY = [
   $('rooms').append(el('h3', '', 'Chats'), ...chats.map(c => {
     const b = Object.assign(el('button'), { type: 'button', onclick: () => openRoom(c.room) });
     b.dataset.room = c.room;
-    b.append(face(c.name, c.avatar), el('span', '', c.name));
+    b.append(el('span', '', c.name));
     return b;
   }));
   openRoom(room); history();
