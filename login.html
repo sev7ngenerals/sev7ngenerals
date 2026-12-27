@@ -52,10 +52,12 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
 });
 meter($('r-pass'));
 window.capitals?.($('tag'));
+const after = page => { try { return sessionStorage.getItem('sevg-join') ? './' : page; } catch { return page; } };
+if (location.hash === '#register') document.querySelector('[data-go=register]').click();
 const enter = async () => {
   const p = await getProfile();
   if (!p) return say('This account has no clan profile. Ask an admin.');
-  location.href = pageFor(p.role);
+  location.href = after(pageFor(p.role));
 };
 $('f-login').onsubmit = async e => {
   e.preventDefault(); say('Signing in...'); signingIn = true;
@@ -79,7 +81,7 @@ $('f-register').onsubmit = async e => {
     if (signIn.error) return say('Account created. Please sign in.');
   }
   await window.logSignIn?.().catch(() => {});
-  location.href = 'member';
+  location.href = after('member');
 };
 $('f-forgot').onsubmit = async e => {
   e.preventDefault(); say('Sending...');
@@ -87,7 +89,7 @@ $('f-forgot').onsubmit = async e => {
   say(error ? friendly(error) : 'Check your email for the reset link.');
 };
 let signingIn = false;
-getProfile().then(p => { if (p && !signingIn) location.href = pageFor(p.role); });
+getProfile().then(p => { if (p && !signingIn) location.href = after(pageFor(p.role)); });
 </script>
 </body>
 </html>
