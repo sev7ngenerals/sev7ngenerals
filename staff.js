@@ -19,7 +19,7 @@ async function loadInbox() {
   document.getElementById('inbox').innerHTML = error ? 'Could not load applications.' : (data.length ? data.map(a => `
     <article class="border-t border-purple-500/20 pt-3">
       <div class="flex justify-between gap-3"><strong>${esc(a.gamer_tag)}, ${esc(a.game)}</strong>${admin && pending.has(a.user_id) ? `<button onclick="approve('${a.user_id}', ${Number(a.id)})" class="ml-auto text-emerald-300">Approve</button>` : ''}${admin ? `<button onclick="dismiss(${Number(a.id)})" class="text-rose-300">Delete</button>` : ''}</div>
-      <div class="text-purple-300">${esc(a.contact)}</div><p>${esc(a.message)}</p>
+      <div class="text-purple-300">${esc(a.contact)}</div><p class="whitespace-pre-line break-words">${esc(a.message)}</p>
     </article>`).join('') : 'No applications yet. New tryouts from the main page appear here.');
 }
 async function approve(userId, appId) {
