@@ -1,6 +1,6 @@
 // Member page: each member edits their own stats for their clan game
 (async () => {
-  const me = await getProfile(); if (!me?.approved) return;
+  const me = await getProfile(); if (!me?.approved || me.role === 'Admin') return; // admins belong to no game
   document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-6">
   <h2 class="font-display font-bold text-xl text-white">My ${esc(me.main_game)} profile</h2>
   <dl id="my-view" class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-4 text-sm"></dl>
