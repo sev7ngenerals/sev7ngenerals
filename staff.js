@@ -10,13 +10,15 @@ const filterRows = () => {
 };
 document.getElementById('search').oninput = filterRows;
 new MutationObserver(filterRows).observe(document.querySelector('tbody'), { childList: true });
+const isAdmin = getProfile().then(p => p?.role === 'Admin');
 async function loadInbox() {
+  const admin = await isAdmin;
   const { data, error } = await sb.from('applications').select('*').order('created_at', { ascending: false });
   const { data: waiting } = await sb.from('profiles').select('id').eq('approved', false);
   const pending = new Set((waiting || []).map(p => p.id));
   document.getElementById('inbox').innerHTML = error ? 'Could not load applications.' : (data.length ? data.map(a => `
     <article class="border-t border-purple-500/20 pt-3">
-      <div class="flex justify-between gap-3"><strong>${esc(a.gamer_tag)}, ${esc(a.game)}</strong>${pending.has(a.user_id) ? `<button onclick="approve('${a.user_id}', ${Number(a.id)})" class="ml-auto text-emerald-300">Approve</button>` : ''}<button onclick="dismiss(${Number(a.id)})" class="text-rose-300">Delete</button></div>
+      <div class="flex justify-between gap-3"><strong>${esc(a.gamer_tag)}, ${esc(a.game)}</strong>${admin && pending.has(a.user_id) ? `<button onclick="approve('${a.user_id}', ${Number(a.id)})" class="ml-auto text-emerald-300">Approve</button>` : ''}${admin ? `<button onclick="dismiss(${Number(a.id)})" class="text-rose-300">Delete</button>` : ''}</div>
       <div class="text-purple-300">${esc(a.contact)}</div><p>${esc(a.message)}</p>
     </article>`).join('') : 'No applications yet. New tryouts from the main page appear here.');
 }
@@ -94,7 +96,7 @@ document.getElementById('search').addEventListener('input', hideEmptyGroups);
 groupRows();
 
 // Accounts that are not clan members yet: a leader or admin can turn them on
-box.insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-5 text-sm"><h2 class="font-display font-bold text-xl text-white mb-3">Not yet members</h2><div id="pending"></div></section>`);
+box.insertAdjacentHTML('beforeend', `<section id="pending-box" hidden class="glass-card rounded-2xl p-5 text-sm"><h2 class="font-display font-bold text-xl text-white mb-3">Not yet members</h2><div id="pending"></div></section>`);
 async function loadPending() {
   const { data, error } = await sb.from('profiles').select('id, gamer_tag, email').eq('approved', false).order('gamer_tag');
   document.getElementById('pending').innerHTML = error ? 'Could not load accounts.' : data.map(u => `<p class="flex justify-between gap-3 py-2"><span>${esc(u.gamer_tag)} (${esc(u.email)})</span><button onclick="makeMember('${u.id}')" class="text-emerald-300">Make member</button></p>`).join('') || 'Everyone is a member.';
@@ -104,7 +106,11 @@ async function makeMember(id) {
   await approve(id, data?.[0]?.id ?? 0);
   loadPending();
 }
-loadPending(); setInterval(loadPending, 30000);
+isAdmin.then(admin => {
+  if (!admin) return;
+  document.getElementById('pending-box').hidden = false;
+  loadPending(); setInterval(loadPending, 30000);
+});
 
 // Choose who appears on the landing page roster
 box.insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-5 text-sm"><h2 class="font-display font-bold text-xl text-white mb-3">Show on landing page</h2><div id="shown"></div></section>`);
