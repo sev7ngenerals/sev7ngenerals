@@ -441,19 +441,19 @@
           <div>
             <p class="font-brand italic uppercase tracking-[0.3em] text-xs text-fuchsia-400 mb-3">Our Origin</p>
             <h2 class="font-display italic font-bold uppercase text-3xl sm:text-5xl tracking-wide text-white leading-tight">
-              Built From Scratch.<br />Driven By <span class="text-purple-400">Humility.</span>
+              Small Circle. Lowkey.<br />Always <span class="text-purple-400">Humble.</span>
             </h2>
             <p class="mt-6 text-purple-200/75 leading-relaxed">
-              <strong class="text-white">SEV7N GENERALS (SΞVG)</strong> is a newly founded esports clan starting our journey from the ground up. No ego, no shortcuts—just hungry players ready to grind, learn together, and represent our motto: <span class="italic text-purple-200 font-medium">“BE HUMBLE.”</span>
+              <strong class="text-white">SEV7N GENERALS (SΞVG)</strong> is a humble, lowkey clan. We don’t chase the spotlight and we don’t brag. We just play together, learn from each other and respect everyone we meet, win or lose.
             </p>
             <p class="mt-4 text-purple-200/75 leading-relaxed">
-              Whether you're dominating in <span class="text-white">ROS Legacy</span> under <span class="text-fuchsia-300 font-semibold">SΞVG | YKM</span> or looking to lead a squad in Valorant, Mobile Legends, CS2, or Call of Duty, there's a spot waiting for dedicated teammates.
+              From <span class="text-white">ROS Legacy</span> with <span class="text-fuchsia-300 font-semibold">SΞVG | YKM</span> to Valorant, Mobile Legends, CS2 and Call of Duty, there’s a quiet spot here for anyone who plays with heart. <span class="italic font-semibold text-purple-100">“Be humble.”</span>
             </p>
           </div>
 
           <div class="grid grid-cols-2 gap-4 sm:gap-6">
             <div class="glass-card rounded-2xl p-6 sm:p-8 text-center">
-              <div class="counter font-display font-bold text-4xl sm:text-5xl text-white" data-target="2026" data-suffix="">0</div>
+              <div class="font-display font-bold text-4xl sm:text-5xl text-white">2026</div>
               <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300">Year Founded</p>
             </div>
             <div class="glass-card rounded-2xl p-6 sm:p-8 text-center">
@@ -461,8 +461,8 @@
               <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300">Rising Clan</p>
             </div>
             <div class="glass-card rounded-2xl p-6 sm:p-8 text-center">
-              <div class="counter font-display font-bold text-4xl sm:text-5xl text-purple-300" data-target="0" data-suffix="">0</div>
-              <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300">Ego</p>
+              <div id="visits" class="font-display font-bold text-4xl sm:text-5xl text-purple-300">—</div>
+              <p class="mt-2 font-brand uppercase tracking-[0.2em] text-[11px] text-purple-300">Total Visits</p>
             </div>
             <div class="glass-card rounded-2xl p-6 sm:p-8 text-center">
               <div class="counter font-display font-bold text-4xl sm:text-5xl text-white" data-target="100" data-suffix="%">0</div>
@@ -931,6 +931,16 @@
   </script>
 <script src="site.js"></script>
 <script src="account.js?v=20"></script>
+<script>
+(async () => {
+  let first = true;
+  try { first = !sessionStorage.getItem('sevg-visit'); } catch {}
+  const { data, error } = await sb.rpc('visit', { count_it: first });
+  if (error || data == null) return;
+  try { sessionStorage.setItem('sevg-visit', '1'); } catch {}
+  document.getElementById('visits').textContent = Number(data).toLocaleString();
+})();
+</script>
 <script src="public-call.js?v=3"></script>
 <script src="fx.js"></script>
 </body>
