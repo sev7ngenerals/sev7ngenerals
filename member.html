@@ -21,9 +21,12 @@
 <body class="min-h-screen p-4 sm:p-8">
   <div class="max-w-3xl mx-auto space-y-6">
     <div class="flex items-center justify-between border-b border-purple-500/25 pb-4">
+      <div class="flex items-center gap-4">
+      <img id="member-photo" alt="Your profile picture" class="w-16 h-16 rounded-full object-cover border-2 border-purple-500">
       <div>
         <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-purple-600/25 text-purple-200 border border-purple-400/40">Member Portal</span>
         <h1 id="member-tag" class="mt-2 font-display italic font-bold uppercase text-3xl text-white">SΞVG Member</h1>
+      </div>
       </div>
       <div class="flex gap-2">
         <a id="nav-landing" href="index.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing Page</a>
@@ -44,6 +47,9 @@ async function loadProfile() {
   const p = await requireRole(); if (!p) return;
   const set = (id, v) => document.getElementById(id).textContent = v;
   set('member-tag', p.gamer_tag);
+  const initial = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#6d28d9"/><text x="50" y="66" font-size="46" text-anchor="middle" fill="#fff" font-family="sans-serif">${esc(bareTag(p.gamer_tag).slice(0, 1).toUpperCase())}</text></svg>`);
+  const photo = document.getElementById('member-photo'), src = p.avatar_url || initial;
+  if (photo.getAttribute('src') !== src) photo.src = src;
   // Appears within 15 seconds of an admin making this account a Leader
   document.getElementById('go-leader').classList.toggle('hidden', !['Leader','Admin'].includes(p.role));
   const form = document.getElementById('apply');
@@ -53,8 +59,9 @@ loadProfile(); setInterval(loadProfile, 15000);
 </script>
 <script src="apply.js?v=12"></script>
 <script src="account.js?v=20"></script>
-<script src="chat.js?v=20"></script>
+<script src="chat.js?v=21"></script>
 <script src="inbox.js?v=3"></script>
+<script src="public-call.js?v=1"></script>
 <script src="fx.js"></script>
 </body>
 </html>

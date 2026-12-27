@@ -627,13 +627,54 @@ const RELAY = [
     $('title').textContent = $('where').textContent = find(r)?.name || '';
     $('rooms').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.room === r));
     item(r)?.classList.remove('new');
+    if ($('edit-group')) $('edit-group').hidden = r !== chats[0].room;
   };
+  // Main group chat: its name and picture, which only admins can change
+  const { data: group } = await sb.from('clan_chat').select('*').maybeSingle();
+  if (group) chats[0].name = group.name;
   $('rooms').append(el('h3', '', 'Chats'), ...chats.map(c => {
     const b = Object.assign(el('button'), { type: 'button', onclick: () => openRoom(c.room) });
     b.dataset.room = c.room;
     b.append(el('span', '', c.name));
     return b;
   }));
+  const paintGroup = url => item(chats[0].room).replaceChildren(face(chats[0].name, url), el('span', '', chats[0].name));
+  paintGroup(group?.image_url);
+  if (me.role === 'Admin' && group) {
+    $('title').insertAdjacentHTML('afterend', '<button type="button" id="edit-group" aria-label="Edit group chat" title="Edit group chat">✎</button>');
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="group-box" class="rounded-2xl p-6 w-80 bg-[#120521] text-white border border-purple-500/50">
+      <form id="group-form" class="space-y-3"><h2 class="font-display font-bold text-xl">Group chat profile</h2>
+      <label class="block">Name<input name="title" required maxlength="40" class="w-full px-3 py-2 rounded bg-black/40"></label>
+      <label class="block">Picture<input name="picture" type="file" accept="image/jpeg,image/png,image/webp" class="w-full"></label>
+      <p id="group-msg" role="status" class="text-rose-300 text-sm"></p>
+      <button class="w-full py-2 rounded bg-purple-600">Save</button>
+      <button type="button" id="group-cancel" class="w-full text-purple-300">Cancel</button></form></dialog>`);
+    $('edit-group').onclick = () => { $('group-form').elements.title.value = chats[0].name; $('group-msg').textContent = ''; $('group-box').showModal(); };
+    $('group-cancel').onclick = () => $('group-box').close();
+    $('group-form').onsubmit = async e => {
+      e.preventDefault();
+      const { title, picture: input } = e.target.elements, say = t => $('group-msg').textContent = t;
+      const changes = { name: title.value.trim() }, file = input.files[0];
+      if (!changes.name) return say('Enter a name.');
+      say('Saving...');
+      if (file) {
+        let img;
+        try { img = await createImageBitmap(file); } catch { return say('That picture cannot be read.'); }
+        const side = Math.min(img.width, img.height), c = document.createElement('canvas');
+        c.width = c.height = 512;
+        c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
+        const blob = await new Promise(done => c.toBlob(done, 'image/jpeg', 0.9));
+        const bucket = sb.storage.from('clan');
+        const up = await bucket.upload('group', blob, { upsert: true, contentType: 'image/jpeg' });
+        if (up.error) return say(up.error.message);
+        changes.image_url = `${bucket.getPublicUrl('group').data.publicUrl}?v=${Date.now()}`;
+      }
+      const { data, error } = await sb.from('clan_chat').update(changes).eq('id', 1).select().single();
+      if (error) return say(error.message);
+      chats[0].name = data.name; group.image_url = data.image_url; paintGroup(data.image_url);
+      openRoom(room); input.value = ''; $('group-box').close();
+    };
+  }
   openRoom(room); history();
   let ringing;
   const stopRing = () => { ringing?.remove(); ringing = null; };

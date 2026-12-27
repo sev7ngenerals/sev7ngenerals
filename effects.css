@@ -152,3 +152,9 @@ header.fixed nav a.on { color: #fff; }
 .hx-brand > div { font-size: clamp(5.5rem,13.5vw,15rem); }
 .hx .hx-brand p { font-size: clamp(1.1rem,2.3vw,2.4rem); }
 @media (max-width: 1000px) { .hx-brand > div { font-size: clamp(5.5rem,28vw,13rem); } .hx .hx-brand p { font-size: clamp(1rem,4.3vw,2.2rem); } }
+
+/* Smooth opening, using only movement and fade so it stays light */
+details[open] > div, dialog[open] { animation: pop .32s cubic-bezier(.16,1,.3,1) both; transform-origin: top right; }
+@keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
+@media (max-width: 800px) { body::before, body::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { details[open] > div, dialog[open] { animation: none; } }
