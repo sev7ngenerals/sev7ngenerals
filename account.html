@@ -13,6 +13,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth.js?v=4"></script>
 <script src="pw.js"></script>
+<script src="game-form.js?v=2"></script>
 <style>
 .profile section+section,.profile .divide{margin-top:26px;padding-top:26px;border-top:1px solid var(--line)}
 .hero{display:flex;align-items:center;gap:18px}
@@ -82,6 +83,9 @@ dd{text-align:left;font-weight:600}
 .profile section+section{max-width:none;justify-self:stretch}
 .profile section#activity{grid-column:1/-1}
 @media(max-width:800px){.card.wide.profile{grid-template-columns:minmax(0,1fr)}}
+#stat-form select{width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid #ffffff1f;background:#1b0f2b;color:#fff;font-size:15px}
+#stat-form{row-gap:6px}
+#more{margin-top:14px}
 </style>
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-maskable.png"><link rel="manifest" href="manifest.webmanifest">
 </head>
@@ -98,14 +102,12 @@ dd{text-align:left;font-weight:600}
 </form>
 <p id="edit-msg" class="msg" role="status"></p>
 </div>
-<div id="stats" role="button" tabindex="0" aria-expanded="false" aria-controls="stat-box" title="Edit stats"><div><b id="rank"></b><small>Rank</small></div><div><b id="matches"></b><small>Matches</small></div><div><b id="wins"></b><small>Wins</small></div><div><b id="kd"></b><small>K/D</small></div></div>
+<div id="stats" role="button" tabindex="0" aria-expanded="false" aria-controls="stat-box" title="Edit stats"><div><b id="rank"></b><small>Rank</small></div><div><b id="matches"></b><small>Matches</small></div><div><b id="wins"></b><small>Win rate</small></div><div><b id="kd"></b><small id="kd-name">K/D</small></div></div>
+<dl id="more" hidden></dl>
 <small class="hint">Tap your stats to edit</small>
 <div id="stat-box" hidden>
 <form id="stat-form">
-<label>Rank<input name="rank" required maxlength="30"></label>
-<label>Matches<input name="matches" type="number" required min="0" max="9999999" step="1"></label>
-<label>Wins<input name="wins" type="number" required min="0" max="9999999" step="1"></label>
-<label>K/D<input name="kd" type="number" required min="0" max="999" step="any"></label>
+<div id="stat-fields" style="display:contents"></div>
 <button class="btn main">Save stats</button>
 </form>
 <p id="stat-msg" class="msg" role="status"></p>
@@ -149,7 +151,6 @@ meter($('p'));
   capitals($('tag'));
   $('mail-now').value = user.email;
   $('mail-form').onsubmit = e => { e.preventDefault(); $('mail-msg').textContent = "Email changes aren't available yet."; };
-  $('matches').textContent = me.matches; $('wins').textContent = me.wins; $('kd').textContent = me.kd_ratio; $('rank').textContent = me.rank;
   $('clan').textContent = me.approved ? me.clan : 'Not a member yet';
   $('game').textContent = me.approved ? me.main_game : 'Apply to choose a roster';
   $('role').textContent = me.approved ? me.role : 'Applicant';
@@ -199,21 +200,44 @@ meter($('p'));
     }
     tell('Profile saved.');
   };
-  const stat = $('stat-form').elements, sayStat = t => $('stat-msg').textContent = t;
-  stat.rank.value = me.rank; stat.matches.value = me.matches; stat.wins.value = me.wins; stat.kd.value = me.kd_ratio;
+  // Game profile: one set of answers per game, shown in the stats box
+  const sayStat = t => $('stat-msg').textContent = t;
+  const game = me.main_game, kdName = game === 'Mobile Legends' ? 'KDA' : 'K/D ratio';
+  // Accounts with nothing saved for this game yet start from their older stats
+  let saved = me.game_stats?.[game] || {
+    'Current rank': me.rank || '', 'Matches played': String(me.matches ?? ''),
+    'Win rate %': me.matches ? String(Math.round(me.wins / me.matches * 100)) : '', [kdName]: String(me.kd_ratio ?? '')
+  };
+  const fields = $('stat-fields');
+  showGameFields(fields, game);
+  fields.querySelectorAll('[data-label]').forEach(x => { if (saved[x.dataset.label] != null) x.value = saved[x.dataset.label]; });
+  const showStats = () => {
+    const rate = saved['Win rate %'];
+    $('rank').textContent = saved['Current rank'] || '-';
+    $('matches').textContent = saved['Matches played'] || '-';
+    $('wins').textContent = rate ? `${rate}%` : '-';
+    $('kd').textContent = saved[kdName] || '-';
+    $('kd-name').textContent = kdName.replace(' ratio', '');
+    const top = ['Current rank', 'Matches played', 'Win rate %', kdName];
+    const rest = Object.entries(saved).filter(([k, v]) => v && !top.includes(k));
+    $('more').hidden = !rest.length || me.role === 'Admin';
+    $('more').innerHTML = rest.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  };
+  showStats();
   const openStats = open => { $('stat-box').hidden = !open; $('stats').setAttribute('aria-expanded', open); };
   $('stats').onclick = () => openStats($('stat-box').hidden);
   $('stats').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('stats').click(); } };
   $('stat-form').onsubmit = async e => {
     e.preventDefault();
-    const rank = stat.rank.value.trim(), matches = Number(stat.matches.value), wins = Number(stat.wins.value), kd = Number(stat.kd.value);
-    if (!rank) return sayStat('Enter your rank.');
-    if (wins > matches) return sayStat('Wins cannot be more than matches.');
+    const stats = Object.fromEntries([...fields.querySelectorAll('[data-label]')].map(x => [x.dataset.label, x.value.trim()]));
     sayStat('Saving...');
-    const { error } = await sb.rpc('update_my_stats', { p_rank: rank, p_matches: matches, p_wins: wins, p_kd: kd });
-    if (error) return sayStat(error.message);
-    $('rank').textContent = rank; $('matches').textContent = matches; $('wins').textContent = wins; $('kd').textContent = kd;
-    sayStat('Stats saved.');
+    const { error } = await sb.rpc('set_game_stats', { game, stats });
+    if (error) return sayStat('Could not save. ' + error.message);
+    saved = stats; showStats(); sayStat('Stats saved.');
+    // Keep the leader dashboard's columns in step
+    const matches = Number(stats['Matches played']) || 0;
+    const wins = stats['Win rate %'] ? Math.round(matches * Number(stats['Win rate %']) / 100) : Math.min(Number(me.wins) || 0, matches);
+    await sb.rpc('update_my_stats', { p_rank: stats['Current rank'].slice(0, 30), p_matches: matches, p_wins: wins, p_kd: Number(stats[kdName]) || 0 });
   };
   sb.from('activity').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(5).then(({ data, error }) => {
     let here; try { here = localStorage.getItem('sevg-signin'); } catch {}
