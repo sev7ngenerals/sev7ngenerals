@@ -771,7 +771,6 @@
 
     // Founding Roster Data & Open Tryout Slots
     const players = [
-      { tag: 'SΞVG | YKM', clan: 'SΞVG', name: 'Division Leader', role: 'Leader — ROS Legacy', game: 'ROS Legacy', initials: 'YKM', image: 'IMG_0001.jpeg', open: false },
       { tag: 'OPEN SLOT', clan: 'SΞVG', name: 'Recruiting Now', role: 'Apply for Tryout', game: 'ROS Legacy', initials: '+', open: true },
       { tag: 'FOUNDER I', clan: 'SΞVG', name: 'Founding Member', role: 'Clan Leader / IGL', game: 'Valorant', initials: 'F1', open: false },
       { tag: 'OPEN SLOT', clan: 'SΞVG', name: 'Recruiting Now', role: 'Apply for Tryout', game: 'Valorant', initials: '+', open: true },
@@ -918,7 +917,7 @@
       lastRoster = JSON.stringify(data);
       players.splice(fixedCards); // replace old account cards so nothing is doubled
       players.forEach((p, i) => { p.image = fixedImages[i]; delete p.stats; });
-      data.forEach(u => {
+      data.filter(u => u.role !== 'Admin').forEach(u => { // admins manage every game, so they are on no roster
         const image = u.avatar_url ? esc(u.avatar_url) : null;
         const stats = u.matches == null ? null : { rank: esc(u.rank), matches: esc(u.matches), wins: esc(u.wins), kd: esc(u.kd_ratio) };
         // An account with the same name as a fixed card (YKM) puts its photo on that card
