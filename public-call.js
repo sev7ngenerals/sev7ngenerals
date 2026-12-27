@@ -12,12 +12,12 @@
   const btn = (id, icon, label) => `<button type="button" id="${id}" aria-label="${label}" title="${label}">${svg(I[icon])}</button>`;
   document.head.insertAdjacentHTML('beforeend', `<style>
   #pv-start{display:flex;flex-direction:column;align-items:center;gap:18px;padding:48px 16px}
-  #pv-join{width:120px;height:120px;border-radius:50%;border:2px solid #ffffff66;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7c3aed,#db2777);animation:pvpulse 2s infinite}
+  #pv-join{display:inline-flex;align-items:center;justify-content:center;gap:16px;max-width:100%;padding:22px 44px;border-radius:99px;border:2px solid #ffffff66;cursor:pointer;color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777);font:italic 700 24px Rajdhani,Inter,sans-serif;letter-spacing:.2em;animation:pvpulse 2s infinite}
   #pv-join:hover{filter:brightness(1.2)}
-  #pv-start b{font:italic 700 24px Rajdhani,Inter,sans-serif;letter-spacing:.2em;color:#fff;text-shadow:0 0 18px #c084fc}
   @keyframes pvpulse{0%{box-shadow:0 0 0 0 #a855f7aa}100%{box-shadow:0 0 0 28px #a855f700}}
   #pv-join svg,#pcall svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px}
-  #pv-join svg{width:52px;height:52px}
+  #pv-join svg{width:36px;height:36px;flex:none}
+  @media (max-width:500px){#pv-join{font-size:17px;letter-spacing:.12em;gap:10px;padding:16px 24px}#pv-join svg{width:26px;height:26px}}
   #pcall,#pv-ask{position:fixed;inset:0;z-index:200;color:#fff;background:#12051f}
   #pcall{display:flex;flex-direction:column;padding:12px;overflow:hidden;isolation:isolate}
   #pcall[hidden],#pv-ask[hidden],#pcall [hidden]{display:none!important}
@@ -47,7 +47,7 @@
   @media (max-width:700px){#pv-tiles{grid-template-columns:repeat(var(--phone,1),minmax(0,1fr))}.pt .pf{width:84px;height:84px;font-size:34px}}
   </style>`);
   document.getElementById('roster').insertAdjacentHTML('beforebegin', `<div id="pv-start">
-    <button type="button" id="pv-join" aria-label="Join public call">${svg(I.call)}</button><b>JOIN PUBLIC CALL</b></div>`);
+    <button type="button" id="pv-join" >${svg(I.call)}<span>JOIN PUBLIC CALL</span></button></div>`);
   document.body.insertAdjacentHTML('beforeend', `<div id="pv-ask" role="dialog" aria-modal="true" hidden>
     <h2 class="font-display font-bold text-2xl">Join the public call</h2><p>You need an account to join.</p>
     <a href="login#register">Register</a><a href="login">Log in</a><button type="button" id="pv-no">Not now</button></div>
