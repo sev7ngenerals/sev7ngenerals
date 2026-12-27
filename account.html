@@ -41,23 +41,27 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere}
 dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px)}
 #stat-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:12px}
 #stat-form .btn{grid-column:1/-1}
-html .profile #back{max-width:360px;margin-left:auto;margin-right:auto}
 input{min-width:0}
 @media(max-width:800px){
 .card.wide.profile{grid-template-columns:minmax(0,1fr)}
 dl{grid-template-columns:minmax(0,1fr)}
 #stat-form{grid-template-columns:repeat(2,minmax(0,1fr))}
-html .profile #back{max-width:none}
 }
 @media(max-width:480px){
 html body{padding:10px}
 .hero{flex-direction:column;text-align:center;gap:12px}
 #stat-form{grid-template-columns:minmax(0,1fr)}
 }
+.card.wide.profile{position:relative}
+#back{position:absolute;top:14px;right:14px;width:40px;height:40px;background:none;border:0;border-radius:8px;color:var(--mute);font-size:28px;line-height:1;cursor:pointer}
+#back:hover,#back:focus-visible{color:#fff;background:#ffffff14}
+.hero{padding-right:36px}
+@media(max-width:480px){.hero{padding:24px 0 0}}
 </style>
 </head>
 <body>
 <main class="card wide profile">
+<button type="button" id="back" aria-label="Close and go back to my page" title="Close">&times;</button>
 <section>
 <div class="hero"><img id="avatar" alt="Your profile picture" hidden><div><b id="name"></b><span id="game"></span></div></div>
 <div id="stats" role="button" tabindex="0" aria-expanded="false" aria-controls="stat-box" title="Edit stats"><div><b id="rank"></b><small>Rank</small></div><div><b id="matches"></b><small>Matches</small></div><div><b id="wins"></b><small>Wins</small></div><div><b id="kd"></b><small>K/D</small></div></div>
@@ -73,7 +77,6 @@ html body{padding:10px}
 <p id="stat-msg" class="msg" role="status"></p>
 </div>
 <dl><div><dt>Clan</dt><dd id="clan"></dd></div><div><dt>Role</dt><dd id="role"></dd></div><div><dt>Email</dt><dd id="mail"></dd></div><div><dt>Member since</dt><dd id="since"></dd></div></dl>
-<button class="btn" type="button" id="back">Back to my page</button>
 </section>
 <section>
 <h2>Edit profile</h2>
