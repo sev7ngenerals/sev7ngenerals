@@ -2,7 +2,8 @@
 (async () => {
   const p = await getProfile(); if (!p || p.approved) return;
   document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-6">
-  <h2 class="font-display font-bold text-xl text-white mb-3">Apply to become an official member</h2>
+  <a href="index.html" aria-label="Skip and go to the landing page" title="Skip" class="absolute top-3 right-4 text-3xl leading-none text-purple-300 hover:text-white">&times;</a>
+  <h2 class="font-display font-bold text-xl text-white mb-3 pr-8">Apply to become an official member</h2>
   <form id="apply" class="space-y-3"><label class="block text-sm text-purple-300" for="apply-game">Which game roster do you want to join?</label><select id="apply-game" name="game" required class="w-full px-3 py-2 rounded bg-[#120521]"><option value="" disabled selected>Choose a game</option>${GAMES.map(g => `<option>${g}</option>`).join('')}</select>
   <div class="grid sm:grid-cols-2 gap-3">${[
     ['ign', 'In-game name or ID', 'text', 'maxlength="40" required'],
