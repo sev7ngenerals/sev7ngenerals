@@ -46,6 +46,17 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere}
 <p id="edit-msg" class="msg" role="status"></p>
 </section>
 <section>
+<h2>Edit stats</h2>
+<form id="stat-form">
+<label>Rank<input name="rank" required maxlength="30"></label>
+<label>Matches<input name="matches" type="number" required min="0" max="9999999" step="1"></label>
+<label>Wins<input name="wins" type="number" required min="0" max="9999999" step="1"></label>
+<label>K/D<input name="kd" type="number" required min="0" max="999" step="any"></label>
+<button class="btn main">Save stats</button>
+</form>
+<p id="stat-msg" class="msg" role="status"></p>
+</section>
+<section>
 <h2>Change password</h2>
 <form id="f">
 <label>Current password<input id="old" type="password" required autocomplete="current-password"></label>
@@ -106,6 +117,19 @@ meter($('p'));
       showPhoto(url); $('photo').value = '';
     }
     tell('Profile saved.');
+  };
+  const stat = $('stat-form').elements, sayStat = t => $('stat-msg').textContent = t;
+  stat.rank.value = me.rank; stat.matches.value = me.matches; stat.wins.value = me.wins; stat.kd.value = me.kd_ratio;
+  $('stat-form').onsubmit = async e => {
+    e.preventDefault();
+    const rank = stat.rank.value.trim(), matches = Number(stat.matches.value), wins = Number(stat.wins.value), kd = Number(stat.kd.value);
+    if (!rank) return sayStat('Enter your rank.');
+    if (wins > matches) return sayStat('Wins cannot be more than matches.');
+    sayStat('Saving...');
+    const { error } = await sb.rpc('update_my_stats', { p_rank: rank, p_matches: matches, p_wins: wins, p_kd: kd });
+    if (error) return sayStat(error.message);
+    $('rank').textContent = rank; $('matches').textContent = matches; $('wins').textContent = wins; $('kd').textContent = kd;
+    sayStat('Stats saved.');
   };
   $('back').onclick = () => location.href = pageFor(me.role);
   $('f').onsubmit = async e => {
