@@ -29,6 +29,31 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere}
 #stats{cursor:pointer}
 #stats:hover,#stats:focus-visible{outline:1px solid #a855f7}
 .hint{display:block;text-align:center;margin-top:8px}
+/* Wide layout that follows the screen size */
+.card.wide.profile{width:min(100%,1200px);padding:clamp(18px,3vw,44px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px);align-content:start}
+.profile section{min-width:0}
+.profile section:first-child{grid-column:1/-1}
+.profile section+section{margin-top:28px;padding-top:28px}
+.hero img{width:clamp(72px,9vw,120px);height:clamp(72px,9vw,120px);flex:none}
+.hero b{font-size:clamp(24px,3.5vw,40px)}
+.hero>div{min-width:0}
+#stats b{font-size:clamp(20px,2.4vw,32px)}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,56px)}
+#stat-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:12px}
+#stat-form .btn{grid-column:1/-1}
+html .profile #back{max-width:360px;margin-left:auto;margin-right:auto}
+input{min-width:0}
+@media(max-width:800px){
+.card.wide.profile{grid-template-columns:minmax(0,1fr)}
+dl{grid-template-columns:minmax(0,1fr)}
+#stat-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+html .profile #back{max-width:none}
+}
+@media(max-width:480px){
+html body{padding:10px}
+.hero{flex-direction:column;text-align:center;gap:12px}
+#stat-form{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
