@@ -201,7 +201,8 @@ const RELAY = [
       ${button('rec', 'mic', 'Record a voice message')}<button id="send" aria-label="Send" title="Send">${icon(I.send)}</button>
     </form><div id="call-audio" hidden></div></section>`);
   const $ = id => document.getElementById(id);
-  let room = me.main_game;
+  const isAdmin = me.role === 'Admin', games = isAdmin ? GAMES : [me.main_game]; // admins see every game
+  let room = games[0];
   const picture = url => `url(${JSON.stringify(url)})`;
   if (me.avatar_url) $('call').style.setProperty('--me', picture(me.avatar_url));
   const log = $('chat-log'), seen = new Set(), files = () => sb.storage.from('chat');
@@ -611,14 +612,15 @@ const RELAY = [
       });
   };
   // Chat list: the game group, then one private chat per member
-  const { data: members, error: listError } = await sb.rpc('members');
-  if (listError) note('Could not load members. Run dm.sql.');
+  const { data: members, error: listError } = await sb.rpc('chat_people');
+  if (listError) note('Could not load members. Run gc_access.sql.');
   const dmRoom = id => 'dm:' + [me.id, id].sort().join(':');
-  const chats = [{ room: me.main_game, name: 'SΞV7N GENERALS' },
+  let groupName = 'SΞV7N GENERALS';
+  const chats = [...games.map(g => ({ room: g, group: true })),
     ...(members || []).filter(p => p.id !== me.id).map(p => ({ room: dmRoom(p.id), name: bareTag(p.gamer_tag) }))];
   const find = r => chats.find(c => c.room === r);
   const item = r => $('rooms').querySelector(`[data-room="${CSS.escape(r)}"]`);
-  const label = c => c === chats[0] ? `${c.name} · ${me.main_game}` : c?.name || ''; // each game has its own chat and call
+  const label = c => c?.group ? `${groupName} · ${c.room}` : c?.name || ''; // each game has its own chat and call
   const openRoom = async r => {
     if (r !== room) {
       if (channel || inCall) await leave();
@@ -628,18 +630,18 @@ const RELAY = [
     $('title').textContent = $('where').textContent = label(find(r));
     $('rooms').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.room === r));
     item(r)?.classList.remove('new');
-    if ($('edit-group')) $('edit-group').hidden = r !== chats[0].room;
+    if ($('edit-group')) $('edit-group').hidden = !find(r)?.group;
   };
   // Main group chat: its name and picture, which only admins can change
   const { data: group } = await sb.from('clan_chat').select('*').maybeSingle();
-  if (group) chats[0].name = group.name;
+  if (group) groupName = group.name;
   $('rooms').append(el('h3', '', 'Chats'), ...chats.map(c => {
     const b = Object.assign(el('button'), { type: 'button', onclick: () => openRoom(c.room) });
     b.dataset.room = c.room;
-    b.append(el('span', '', c.name));
+    b.append(el('span', '', label(c)));
     return b;
   }));
-  const paintGroup = url => item(chats[0].room).replaceChildren(face(chats[0].name, url), el('span', '', label(chats[0])));
+  const paintGroup = url => games.forEach(g => item(g).replaceChildren(face(groupName, url), el('span', '', label(find(g)))));
   paintGroup(group?.image_url);
   if (me.role === 'Admin' && group) {
     $('title').insertAdjacentHTML('afterend', '<button type="button" id="edit-group" aria-label="Edit group chat" title="Edit group chat">✎</button>');
@@ -650,7 +652,7 @@ const RELAY = [
       <p id="group-msg" role="status" class="text-rose-300 text-sm"></p>
       <button class="w-full py-2 rounded bg-purple-600">Save</button>
       <button type="button" id="group-cancel" class="w-full text-purple-300">Cancel</button></form></dialog>`);
-    $('edit-group').onclick = () => { $('group-form').elements.title.value = chats[0].name; $('group-msg').textContent = ''; $('group-box').showModal(); };
+    $('edit-group').onclick = () => { $('group-form').elements.title.value = groupName; $('group-msg').textContent = ''; $('group-box').showModal(); };
     $('group-cancel').onclick = () => $('group-box').close();
     $('group-form').onsubmit = async e => {
       e.preventDefault();
@@ -672,7 +674,7 @@ const RELAY = [
       }
       const { data, error } = await sb.from('clan_chat').update(changes).eq('id', 1).select().single();
       if (error) return say(error.message);
-      chats[0].name = data.name; group.image_url = data.image_url; paintGroup(data.image_url);
+      groupName = data.name; group.image_url = data.image_url; paintGroup(data.image_url);
       openRoom(room); input.value = ''; $('group-box').close();
     };
   }
@@ -693,7 +695,7 @@ const RELAY = [
     yes.onclick = async () => { stopRing(); await openRoom(m.game); showCall(false); wantCamera = m.body === 'video'; join(); };
     no.onclick = stopRing;
     const actions = el('div'); actions.append(no, yes);
-    box.append(face(m.name, m.avatar), el('h2', '', m.name), el('p', '', `Incoming ${m.body === 'video' ? 'video' : 'voice'} call · ${find(m.game).name}`), actions);
+    box.append(face(m.name, m.avatar), el('h2', '', m.name), el('p', '', `Incoming ${m.body === 'video' ? 'video' : 'voice'} call · ${label(find(m.game))}`), actions);
     document.body.append(box);
     setTimeout(() => ringing === box && stopRing(), 30000);
   }
