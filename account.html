@@ -12,26 +12,40 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth.js"></script>
 <script src="pw.js"></script>
+<style>
+.profile section+section,.profile .divide{margin-top:26px;padding-top:26px;border-top:1px solid var(--line)}
+.hero{display:flex;align-items:center;gap:18px}
+.hero img{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid #a855f7;box-shadow:0 0 24px #a855f766}
+.hero b{display:block;font:italic 700 28px Rajdhani,sans-serif;overflow-wrap:anywhere}
+.hero span{color:var(--mute)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-top:22px;padding:18px 0;border-radius:14px;background:linear-gradient(135deg,#7c3aed26,#c026d318)}
+#stats b{display:block;font:700 24px Rajdhani,sans-serif;color:#e9d5ff;overflow-wrap:anywhere}
+small{color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+dl{margin:18px 0 0}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0}
+dt{color:var(--mute)}
+dd{margin:0;text-align:right;overflow-wrap:anywhere}
+@media(max-width:480px){#stats{grid-template-columns:1fr 1fr;gap:14px}}
+</style>
 </head>
 <body>
-<main class="card wide">
-<h2>Player profile</h2>
-<div class="tiles"><div><small>Name</small><b id="name"></b></div><div><small>Email</small><b id="mail"></b></div><div><small>Member since</small><b id="since"></b></div></div>
-<div id="stats" class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:12px"><div><small>Matches</small><b id="matches"></b></div><div><small>Wins</small><b id="wins"></b></div><div><small>K/D</small><b id="kd"></b></div><div><small>Rank</small><b id="rank"></b></div></div>
-<div class="tiles" style="margin-top:12px"><div><small>Clan</small><b id="clan"></b></div><div><small>Division game</small><b id="game"></b></div><div><small>Role</small><b id="role"></b></div></div>
+<main class="card wide profile">
+<section>
+<div class="hero"><img id="avatar" alt="Your profile picture" hidden><div><b id="name"></b><span id="game"></span></div></div>
+<div id="stats"><div><b id="rank"></b><small>Rank</small></div><div><b id="matches"></b><small>Matches</small></div><div><b id="wins"></b><small>Wins</small></div><div><b id="kd"></b><small>K/D</small></div></div>
+<dl><div><dt>Clan</dt><dd id="clan"></dd></div><div><dt>Role</dt><dd id="role"></dd></div><div><dt>Email</dt><dd id="mail"></dd></div><div><dt>Member since</dt><dd id="since"></dd></div></dl>
 <button class="btn" type="button" id="back">Back to my page</button>
-</main>
-<main class="card wide">
+</section>
+<section>
 <h2>Edit profile</h2>
 <form id="edit">
-<img id="avatar" alt="Your profile picture" hidden style="width:96px;height:96px;border-radius:50%;object-fit:cover">
 <label>Name (SΞVG | is added for you)<input id="tag" required maxlength="30"></label>
 <label>Profile picture (JPG, PNG or WebP, up to 10 MB)<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <button class="btn main">Save profile</button>
 </form>
 <p id="edit-msg" class="msg" role="status"></p>
-</main>
-<main class="card wide">
+</section>
+<section>
 <h2>Change password</h2>
 <form id="f">
 <label>Current password<input id="old" type="password" required autocomplete="current-password"></label>
@@ -40,6 +54,7 @@
 <button class="btn main">Save password</button>
 </form>
 <p id="m" class="msg" role="status"></p>
+</section>
 </main>
 <script>
 const $ = id => document.getElementById(id), say = t => $('m').textContent = t;
@@ -55,7 +70,6 @@ meter($('p'));
   $('clan').textContent = me.approved ? me.clan : 'Not a member yet';
   $('game').textContent = me.approved ? me.main_game : 'Apply to choose a roster';
   $('role').textContent = me.approved ? me.role : 'Applicant';
-  $('stats').hidden = !me.approved;
   const showPhoto = url => { if (url) { $('avatar').src = url; $('avatar').hidden = false; } };
   showPhoto(me.avatar_url);
   const tell = t => $('edit-msg').textContent = t;
