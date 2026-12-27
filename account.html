@@ -76,6 +76,11 @@ dd{text-align:left;font-weight:600}
 #log strong{color:#fff}
 @media(max-width:800px){dl{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){dl{grid-template-columns:1fr}}
+/* Update email and Change password side by side */
+.card.wide.profile{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile section+section{max-width:none;justify-self:stretch}
+.profile section#activity{grid-column:1/-1}
+@media(max-width:800px){.card.wide.profile{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -106,6 +111,15 @@ dd{text-align:left;font-weight:600}
 <dl><div><dt>Clan</dt><dd id="clan"></dd></div><div><dt>Role</dt><dd id="role"></dd></div><div><dt>Email</dt><dd id="mail"></dd></div><div><dt>Member since</dt><dd id="since"></dd></div></dl>
 </section>
 <section>
+<h2>Update email</h2>
+<form id="mail-form">
+<label>Current email<input id="mail-now" type="email" readonly></label>
+<label>New email<input type="email" placeholder="new-email@example.com" autocomplete="off"></label>
+<button class="btn main">Save email</button>
+</form>
+<p id="mail-msg" class="msg" role="status"></p>
+</section>
+<section>
 <h2>Change password</h2>
 <form id="f">
 <label>Current password<input id="old" type="password" required autocomplete="current-password"></label>
@@ -129,7 +143,10 @@ meter($('p'));
   $('name').textContent = me.gamer_tag;
   $('mail').textContent = user.email;
   $('since').textContent = new Date(user.created_at).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
-  $('tag').value = bareTag(me.gamer_tag);
+  $('tag').value = bareTag(me.gamer_tag).toUpperCase();
+  capitals($('tag'));
+  $('mail-now').value = user.email;
+  $('mail-form').onsubmit = e => { e.preventDefault(); $('mail-msg').textContent = "Email changes aren't available yet."; };
   $('matches').textContent = me.matches; $('wins').textContent = me.wins; $('kd').textContent = me.kd_ratio; $('rank').textContent = me.rank;
   $('clan').textContent = me.approved ? me.clan : 'Not a member yet';
   $('game').textContent = me.approved ? me.main_game : 'Apply to choose a roster';
