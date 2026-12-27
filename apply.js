@@ -5,24 +5,18 @@
   <a href="./" aria-label="Skip and go to the landing page" title="Skip" class="absolute top-3 right-4 text-3xl leading-none text-purple-300 hover:text-white">&times;</a>
   <h2 class="font-display font-bold text-xl text-white mb-3 pr-8">Apply to become an official member</h2>
   <form id="apply" class="space-y-3"><label class="block text-sm text-purple-300" for="apply-game">Which game roster do you want to join?</label><select id="apply-game" name="game" required class="w-full px-3 py-2 rounded bg-[#120521]"><option value="" disabled selected>Choose a game</option>${GAMES.map(g => `<option>${g}</option>`).join('')}</select>
-  <div class="grid sm:grid-cols-2 gap-3">${[
-    ['ign', 'In-game name or ID', 'text', 'maxlength="40" required'],
-    ['rank', 'Current rank', 'text', 'maxlength="30" required'],
-    ['role', 'Main role or position', 'text', 'maxlength="40"'],
-    ['matches', 'Matches played', 'number', 'min="0" max="9999999" step="1"'],
-    ['wins', 'Wins', 'number', 'min="0" max="9999999" step="1"'],
-    ['kd', 'K/D ratio (or KDA)', 'number', 'min="0" max="999" step="any"']
-  ].map(([name, label, type, rules]) => `<label class="block text-sm text-purple-300">${label}<input name="${name}" type="${type}" ${rules} class="w-full mt-1 px-3 py-2 rounded bg-[#120521] text-white"></label>`).join('')}</div>
-  <textarea name="message" maxlength="600" required aria-label="About you" placeholder="Tell us about yourself and your game experience" class="w-full px-3 py-2 rounded bg-[#120521]"></textarea>
+  <div id="apply-fields" class="grid sm:grid-cols-2 gap-3"></div>
+  <textarea name="message" maxlength="300" required aria-label="About you" placeholder="Tell us about yourself and your game experience" class="w-full px-3 py-2 rounded bg-[#120521]"></textarea>
   <button class="w-full py-2 rounded bg-purple-600">Send application</button></form><p id="apply-msg" role="status" class="text-sm text-fuchsia-300 mt-2"></p></section>`);
   const form = document.getElementById('apply'), msg = document.getElementById('apply-msg');
   const sent = () => { form.hidden = true; msg.textContent = 'Your application was sent. A leader will review it.'; };
   const { data } = await sb.from('applications').select('id').eq('user_id', p.id).limit(1);
   if (data?.length) return sent();
+  const fields = document.getElementById('apply-fields');
+  form.elements.game.onchange = () => showGameFields(fields, form.elements.game.value);
   form.onsubmit = async e => {
     e.preventDefault();
-    const { error } = await sb.from('applications').insert({ gamer_tag: p.gamer_tag, contact: p.email, game: form.elements.game.value, message: [['In-game name', 'ign'], ['Rank', 'rank'], ['Role', 'role'], ['Matches', 'matches'], ['Wins', 'wins'], ['K/D', 'kd'], ['About', 'message']]
-      .map(([label, name]) => `${label}: ${form.elements[name].value.trim() || '-'}`).join('\n') });
+    const { error } = await sb.from('applications').insert({ gamer_tag: p.gamer_tag, contact: p.email, game: form.elements.game.value, message: gameAnswers(fields, form.elements.message.value) });
     if (error) msg.textContent = 'Could not send. ' + error.message; else sent();
   };
 })();

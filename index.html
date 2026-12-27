@@ -661,21 +661,23 @@
        JOIN SΞVG / TRYOUT APPLICATION MODAL
        ========================================= -->
   <div id="contact-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="glass-card w-full max-w-md rounded-2xl p-6 sm:p-8 relative border-purple-400/40">
+    <div class="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:p-8 relative border-purple-400/40">
       <button onclick="closeContactModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-purple-300 hover:text-white hover:bg-purple-900/50 text-xl leading-none transition-colors" aria-label="Close">×</button>
       <h3 class="font-brand italic uppercase text-lg tracking-[0.2em] text-white">Join SΞVG</h3>
       <p class="mt-1 text-xs text-purple-200/70 mb-5">Apply for our founding member tryouts. Be humble, play hard.</p>
       <form onsubmit="handleContactSubmit(event)" class="space-y-4">
-        <input type="text" required maxlength="60" placeholder="In-Game Name / Gamer Tag" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
+        <input type="text" required maxlength="60" placeholder="Your name / Gamer Tag" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
         <input type="text" required maxlength="120" placeholder="Email or Discord Tag" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400" />
-        <select required class="w-full px-4 py-3 rounded-lg bg-[#120521] border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400">
+        <select id="try-game" required onchange="showGameFields(document.getElementById('try-fields'), this.value)" class="w-full px-4 py-3 rounded-lg bg-[#120521] border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400">
+          <option value="" disabled selected>Choose a game</option>
           <option value="ROS Legacy">ROS Legacy Tryout</option>
           <option value="Valorant">Valorant Tryout</option>
           <option value="Mobile Legends">Mobile Legends Tryout</option>
           <option value="CS2">CS2 Tryout</option>
           <option value="Call of Duty">Call of Duty Tryout</option>
         </select>
-        <textarea rows="3" maxlength="1000" placeholder="Tell us your rank, role, and why you want to join SΞVG..." class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400"></textarea>
+        <div id="try-fields" class="space-y-3"></div>
+        <textarea rows="3" maxlength="300" placeholder="Why do you want to join SΞVG?" class="w-full px-4 py-3 rounded-lg bg-purple-950/40 border border-purple-500/30 text-sm text-white focus:outline-none focus:border-purple-400"></textarea>
         <button type="submit" class="w-full py-3 rounded-lg font-display font-bold uppercase tracking-[0.2em] text-sm bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white hover:opacity-95 transition-opacity">
           Submit Application
         </button>
@@ -742,10 +744,12 @@
     }
     async function handleContactSubmit(e) {
       e.preventDefault();
-      const [gamer_tag, contact, game, message] = [...e.target.querySelectorAll('input,select,textarea')].map(x => x.value.trim());
+      const q = s => e.target.querySelector(s), fields = q('#try-fields');
+      const gamer_tag = q('input').value.trim(), contact = e.target.querySelectorAll('input')[1].value.trim(), game = q('#try-game').value;
+      const message = gameAnswers(fields, q('textarea').value);
       const { error } = await sb.from('applications').insert({ gamer_tag, contact, game, message });
       if (error) return showToast('Could not send. Please try again.');
-      closeContactModal(); e.target.reset(); showToast('Application sent.');
+      closeContactModal(); e.target.reset(); fields.innerHTML = ''; showToast('Application sent.');
     }
     function handleNewsletter(e) {
       e.preventDefault();
@@ -941,6 +945,7 @@
   document.getElementById('visits').textContent = Number(data).toLocaleString();
 })();
 </script>
+<script src="game-form.js"></script>
 <script src="public-call.js?v=4"></script>
 <script src="fx.js"></script>
 </body>
