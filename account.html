@@ -85,7 +85,7 @@ dd{text-align:left;font-weight:600}
 @media(max-width:800px){.card.wide.profile{grid-template-columns:minmax(0,1fr)}}
 #stat-form select{width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid #ffffff1f;background:#1b0f2b;color:#fff;font-size:15px}
 #stat-form{row-gap:6px}
-#more{margin-top:14px}
+#stats{row-gap:22px}#stats>div{min-width:0;padding:0 8px}
 </style>
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-maskable.png"><link rel="manifest" href="manifest.webmanifest">
 </head>
@@ -103,7 +103,6 @@ dd{text-align:left;font-weight:600}
 <p id="edit-msg" class="msg" role="status"></p>
 </div>
 <div id="stats" role="button" tabindex="0" aria-expanded="false" aria-controls="stat-box" title="Edit stats"><div><b id="rank"></b><small>Rank</small></div><div><b id="matches"></b><small>Matches</small></div><div><b id="wins"></b><small>Win rate</small></div><div><b id="kd"></b><small id="kd-name">K/D</small></div></div>
-<dl id="more" hidden></dl>
 <small class="hint">Tap your stats to edit</small>
 <div id="stat-box" hidden>
 <form id="stat-form">
@@ -220,8 +219,8 @@ meter($('p'));
     $('kd-name').textContent = kdName.replace(' ratio', '');
     const top = ['Current rank', 'Matches played', 'Win rate %', kdName];
     const rest = Object.entries(saved).filter(([k, v]) => v && !top.includes(k));
-    $('more').hidden = !rest.length || me.role === 'Admin';
-    $('more').innerHTML = rest.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    $('stats').querySelectorAll('.extra').forEach(x => x.remove());
+    $('stats').insertAdjacentHTML('beforeend', rest.map(([k, v]) => `<div class="extra"><b>${esc(v)}</b><small>${esc(k)}</small></div>`).join(''));
   };
   showStats();
   const openStats = open => { $('stat-box').hidden = !open; $('stats').setAttribute('aria-expanded', open); };
