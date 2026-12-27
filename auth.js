@@ -8,7 +8,17 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 // "SΞVG | NAME" <-> "NAME"
 const bareTag = v => String(v ?? '').replace(/^\s*S[ΞE]VG?\s*\|\s*/i, '').trim();
-const clanTag = v => `SΞVG | ${bareTag(v)}`;
+const clanTag = v => `SΞVG | ${bareTag(v).toUpperCase()}`;
+
+// Turns a name box into capital letters while the person types
+function capitals(input) {
+  input.autocapitalize = 'characters';
+  input.addEventListener('input', () => {
+    const at = input.selectionStart;
+    input.value = input.value.toUpperCase();
+    input.setSelectionRange(at, at);
+  });
+}
 
 const pageFor = role => role === 'Admin' ? 'admin.html' : role === 'Leader' ? 'leader.html' : 'member.html';
 
