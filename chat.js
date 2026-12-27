@@ -618,13 +618,14 @@ const RELAY = [
     ...(members || []).filter(p => p.id !== me.id).map(p => ({ room: dmRoom(p.id), name: bareTag(p.gamer_tag) }))];
   const find = r => chats.find(c => c.room === r);
   const item = r => $('rooms').querySelector(`[data-room="${CSS.escape(r)}"]`);
+  const label = c => c === chats[0] ? `${c.name} · ${me.main_game}` : c?.name || ''; // each game has its own chat and call
   const openRoom = async r => {
     if (r !== room) {
       if (channel || inCall) await leave();
       room = r; seen.clear(); log.replaceChildren(); $('call-info').textContent = ''; note();
       history();
     }
-    $('title').textContent = $('where').textContent = find(r)?.name || '';
+    $('title').textContent = $('where').textContent = label(find(r));
     $('rooms').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.room === r));
     item(r)?.classList.remove('new');
     if ($('edit-group')) $('edit-group').hidden = r !== chats[0].room;
@@ -638,7 +639,7 @@ const RELAY = [
     b.append(el('span', '', c.name));
     return b;
   }));
-  const paintGroup = url => item(chats[0].room).replaceChildren(face(chats[0].name, url), el('span', '', chats[0].name));
+  const paintGroup = url => item(chats[0].room).replaceChildren(face(chats[0].name, url), el('span', '', label(chats[0])));
   paintGroup(group?.image_url);
   if (me.role === 'Admin' && group) {
     $('title').insertAdjacentHTML('afterend', '<button type="button" id="edit-group" aria-label="Edit group chat" title="Edit group chat">✎</button>');
