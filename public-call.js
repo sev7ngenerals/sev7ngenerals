@@ -1,7 +1,7 @@
-// Member page: public voice call for every signed-in account
+// Landing page: public voice call for every signed-in account
 (async () => {
   const me = await getProfile(); if (!me) return;
-  document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-5 text-sm">
+  document.getElementById('roster').insertAdjacentHTML('beforebegin', `<div class="max-w-5xl mx-auto px-4 py-10"><section class="glass-card rounded-2xl p-6 text-sm">
     <h2 class="font-display font-bold text-xl text-white">Public voice call</h2>
     <p class="text-purple-300 mb-3">Open to everyone with an account.</p>
     <ul id="pv-people" class="flex flex-wrap gap-3 mb-3"></ul>
@@ -9,7 +9,7 @@
     <button type="button" id="pv-mute" class="px-4 py-2 rounded border border-purple-400 text-white" hidden>Mute</button>
     <button type="button" id="pv-leave" class="px-4 py-2 rounded bg-rose-600 text-white" hidden>Leave</button>
     <button type="button" id="pv-hear" class="px-4 py-2 rounded bg-emerald-700 text-white" hidden>Tap to hear</button></div>
-    <p id="pv-msg" role="status" class="text-fuchsia-300 mt-2"></p></section>`);
+    <p id="pv-msg" role="status" class="text-fuchsia-300 mt-2"></p></section></div>`);
   const $ = id => document.getElementById(id), say = t => $('pv-msg').textContent = t;
   const myId = crypto.randomUUID(), peers = new Map();
   let channel, mic;
