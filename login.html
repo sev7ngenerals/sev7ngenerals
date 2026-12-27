@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="auth.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth.js"></script>
+<script src="auth.js?v=4"></script>
 <script src="pw.js"></script>
 </head>
 <body>
@@ -49,7 +49,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   $('title').textContent = titles[b.dataset.go]; say('');
 });
 meter($('r-pass'));
-capitals($('tag'));
+window.capitals?.($('tag'));
 const enter = async () => {
   const p = await getProfile();
   if (!p) return say('This account has no clan profile. Ask an admin.');
@@ -59,7 +59,7 @@ $('f-login').onsubmit = async e => {
   e.preventDefault(); say('Signing in...'); signingIn = true;
   const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
   if (error) return say(friendly(error));
-  await logSignIn();
+  await window.logSignIn?.().catch(() => {});
   enter();
 };
 $('f-register').onsubmit = async e => {
@@ -76,7 +76,7 @@ $('f-register').onsubmit = async e => {
     const signIn = await sb.auth.signInWithPassword({ email, password });
     if (signIn.error) return say('Account created. Please sign in.');
   }
-  await logSignIn();
+  await window.logSignIn?.().catch(() => {});
   location.href = 'member.html';
 };
 $('f-forgot').onsubmit = async e => {
