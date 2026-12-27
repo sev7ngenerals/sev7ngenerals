@@ -19,7 +19,7 @@
 <a class="logo" href="index.html">SΞVG</a>
 <h1><span id="title">Sign in</span><small>/ Fill out the form</small></h1>
 <form id="f-login">
-<label>Gmail address<input id="email" type="email" required autocomplete="username"></label>
+<label>Email address<input id="email" type="email" required autocomplete="username"></label>
 <label>Password<input id="pass" type="password" required autocomplete="current-password"></label>
 <button class="btn main">Sign in</button>
 <button type="button" class="link" data-go="forgot">Forgot your password?</button>
@@ -27,14 +27,14 @@
 </form>
 <form id="f-register" hidden>
 <label>Name (SΞVG | is added for you)<input id="tag" type="text" required maxlength="30"></label>
-<label>Gmail address<input id="r-email" type="email" required ></label>
+<label>Email address<input id="r-email" type="email" required ></label>
 <label>Password<input id="r-pass" type="password" required maxlength="64" autocomplete="new-password"></label>
 <label>Confirm password<input id="r-pass2" type="password" required autocomplete="new-password"></label>
 <button class="btn main">Create account</button>
 <button type="button" class="btn" data-go="login">Sign in</button>
 </form>
 <form id="f-forgot" hidden>
-<label>Gmail address<input id="f-email" type="email" required ></label>
+<label>Email address<input id="f-email" type="email" required ></label>
 <button class="btn main">Send reset link</button>
 <button type="button" class="btn" data-go="login">Sign in</button>
 </form>
@@ -63,17 +63,16 @@ $('f-login').onsubmit = async e => {
 $('f-register').onsubmit = async e => {
   e.preventDefault();
   const email = $('r-email').value.trim(), password = $('r-pass').value;
-  if (!/@gmail\.com$/i.test(email)) return say('Please use a Gmail address.');
   if (!bareTag($('tag').value)) return say('Type your name.');
   if (!strong(password)) return say('Your password does not meet all four rules.');
   if (password !== $('r-pass2').value) return say('The passwords do not match.');
   say('Creating account...');
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { gamer_tag: clanTag($('tag').value) } } });
-  if (error) return say(/already registered/i.test(error.message) ? 'That Gmail already has an account. Please sign in.' : /database error/i.test(error.message) ? 'That Gmail or name is already used.' : friendly(error));
-  if (data.user?.identities?.length === 0) return say('That Gmail already has an account. Please sign in.');
+  if (error) return say(/already registered/i.test(error.message) ? 'That email already has an account. Please sign in.' : /database error/i.test(error.message) ? 'That email or name is already used.' : friendly(error));
+  if (data.user?.identities?.length === 0) return say('That email already has an account. Please sign in.');
   if (!data.session) {
     const signIn = await sb.auth.signInWithPassword({ email, password });
-    if (signIn.error) return say('Account created. Check your Gmail to confirm it, then sign in.');
+    if (signIn.error) return say('Account created. Please sign in.');
   }
   location.href = 'member.html';
 };
