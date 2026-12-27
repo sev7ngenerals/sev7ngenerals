@@ -1,0 +1,27 @@
+{
+  "name": "SEV7N GENERALS",
+  "short_name": "SΞVG",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14062b",
+  "theme_color": "#14062b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
