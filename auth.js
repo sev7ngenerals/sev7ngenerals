@@ -35,3 +35,13 @@ async function logout() {
   await sb.auth.signOut();
   location.href = 'login.html';
 }
+
+// Remembers a sign-in for the "Recent activity" list
+async function logSignIn() {
+  const ua = navigator.userAgent;
+  const pick = list => (list.find(([re]) => re.test(ua)) || [])[1];
+  const browser = pick([[/Edg/, 'Edge'], [/OPR/, 'Opera'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']]) || 'a browser';
+  const system = pick([[/Android/, 'Android'], [/iPhone|iPad/, 'iOS'], [/Windows/, 'Windows'], [/Mac/, 'Mac'], [/Linux/, 'Linux']]) || 'unknown device';
+  const { data } = await sb.from('activity').insert({ device: `${browser} on ${system}` }).select('id').single();
+  try { if (data) localStorage.setItem('sevg-signin', data.id); } catch {}
+}
