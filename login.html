@@ -55,9 +55,10 @@ const enter = async () => {
   location.href = pageFor(p.role);
 };
 $('f-login').onsubmit = async e => {
-  e.preventDefault(); say('Signing in...');
+  e.preventDefault(); say('Signing in...'); signingIn = true;
   const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
   if (error) return say(friendly(error));
+  await logSignIn();
   enter();
 };
 $('f-register').onsubmit = async e => {
@@ -66,7 +67,7 @@ $('f-register').onsubmit = async e => {
   if (!bareTag($('tag').value)) return say('Type your name.');
   if (!strong(password)) return say('Your password does not meet all four rules.');
   if (password !== $('r-pass2').value) return say('The passwords do not match.');
-  say('Creating account...');
+  say('Creating account...'); signingIn = true;
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { gamer_tag: clanTag($('tag').value) } } });
   if (error) return say(/already registered/i.test(error.message) ? 'That email already has an account. Please sign in.' : /database error/i.test(error.message) ? 'That email or name is already used.' : friendly(error));
   if (data.user?.identities?.length === 0) return say('That email already has an account. Please sign in.');
@@ -74,6 +75,7 @@ $('f-register').onsubmit = async e => {
     const signIn = await sb.auth.signInWithPassword({ email, password });
     if (signIn.error) return say('Account created. Please sign in.');
   }
+  await logSignIn();
   location.href = 'member.html';
 };
 $('f-forgot').onsubmit = async e => {
@@ -81,7 +83,8 @@ $('f-forgot').onsubmit = async e => {
   const { error } = await sb.auth.resetPasswordForEmail($('f-email').value.trim(), { redirectTo: new URL('reset.html', location.href).href });
   say(error ? friendly(error) : 'Check your email for the reset link.');
 };
-getProfile().then(p => { if (p) location.href = pageFor(p.role); });
+let signingIn = false;
+getProfile().then(p => { if (p && !signingIn) location.href = pageFor(p.role); });
 </script>
 </body>
 </html>
