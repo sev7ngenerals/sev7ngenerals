@@ -153,6 +153,10 @@ meter($('p'));
   $('clan').textContent = me.approved ? me.clan : 'Not a member yet';
   $('game').textContent = me.approved ? me.main_game : 'Apply to choose a roster';
   $('role').textContent = me.approved ? me.role : 'Applicant';
+  if (me.role === 'Admin') { // admins manage every game, so no game or stats of their own
+    $('game').textContent = 'All games';
+    for (const el of [$('stats'), $('stats').nextElementSibling, $('stat-box')]) el.style.display = 'none';
+  }
   const blank = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2a1540"/><path d="M50 30v40M30 50h40" stroke="#c4a1ff" stroke-width="6" stroke-linecap="round"/></svg>');
   const showPhoto = url => $('avatar').src = url || blank;
   showPhoto(me.avatar_url);
