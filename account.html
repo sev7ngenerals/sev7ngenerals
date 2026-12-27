@@ -26,13 +26,27 @@ dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0}
 dt{color:var(--mute)}
 dd{margin:0;text-align:right;overflow-wrap:anywhere}
 @media(max-width:480px){#stats{grid-template-columns:1fr 1fr;gap:14px}}
+#stats{cursor:pointer}
+#stats:hover,#stats:focus-visible{outline:1px solid #a855f7}
+.hint{display:block;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
 <main class="card wide profile">
 <section>
 <div class="hero"><img id="avatar" alt="Your profile picture" hidden><div><b id="name"></b><span id="game"></span></div></div>
-<div id="stats"><div><b id="rank"></b><small>Rank</small></div><div><b id="matches"></b><small>Matches</small></div><div><b id="wins"></b><small>Wins</small></div><div><b id="kd"></b><small>K/D</small></div></div>
+<div id="stats" role="button" tabindex="0" aria-expanded="false" aria-controls="stat-box" title="Edit stats"><div><b id="rank"></b><small>Rank</small></div><div><b id="matches"></b><small>Matches</small></div><div><b id="wins"></b><small>Wins</small></div><div><b id="kd"></b><small>K/D</small></div></div>
+<small class="hint">Tap your stats to edit</small>
+<div id="stat-box" hidden>
+<form id="stat-form">
+<label>Rank<input name="rank" required maxlength="30"></label>
+<label>Matches<input name="matches" type="number" required min="0" max="9999999" step="1"></label>
+<label>Wins<input name="wins" type="number" required min="0" max="9999999" step="1"></label>
+<label>K/D<input name="kd" type="number" required min="0" max="999" step="any"></label>
+<button class="btn main">Save stats</button>
+</form>
+<p id="stat-msg" class="msg" role="status"></p>
+</div>
 <dl><div><dt>Clan</dt><dd id="clan"></dd></div><div><dt>Role</dt><dd id="role"></dd></div><div><dt>Email</dt><dd id="mail"></dd></div><div><dt>Member since</dt><dd id="since"></dd></div></dl>
 <button class="btn" type="button" id="back">Back to my page</button>
 </section>
@@ -44,17 +58,6 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere}
 <button class="btn main">Save profile</button>
 </form>
 <p id="edit-msg" class="msg" role="status"></p>
-</section>
-<section>
-<h2>Edit stats</h2>
-<form id="stat-form">
-<label>Rank<input name="rank" required maxlength="30"></label>
-<label>Matches<input name="matches" type="number" required min="0" max="9999999" step="1"></label>
-<label>Wins<input name="wins" type="number" required min="0" max="9999999" step="1"></label>
-<label>K/D<input name="kd" type="number" required min="0" max="999" step="any"></label>
-<button class="btn main">Save stats</button>
-</form>
-<p id="stat-msg" class="msg" role="status"></p>
 </section>
 <section>
 <h2>Change password</h2>
@@ -120,6 +123,9 @@ meter($('p'));
   };
   const stat = $('stat-form').elements, sayStat = t => $('stat-msg').textContent = t;
   stat.rank.value = me.rank; stat.matches.value = me.matches; stat.wins.value = me.wins; stat.kd.value = me.kd_ratio;
+  const openStats = open => { $('stat-box').hidden = !open; $('stats').setAttribute('aria-expanded', open); };
+  $('stats').onclick = () => openStats($('stat-box').hidden);
+  $('stats').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('stats').click(); } };
   $('stat-form').onsubmit = async e => {
     e.preventDefault();
     const rank = stat.rank.value.trim(), matches = Number(stat.matches.value), wins = Number(stat.wins.value), kd = Number(stat.kd.value);
