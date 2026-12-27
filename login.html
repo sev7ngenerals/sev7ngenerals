@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://kutbdrxdhcgbefishgoj.supabase.co; object-src 'none'; base-uri 'self'">
@@ -15,8 +16,8 @@
 </head>
 <body>
 <main class="card" style="position:relative">
-<a href="index.html" aria-label="Close and go to the landing page" title="Close" style="position:absolute;top:14px;right:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--mute);text-decoration:none;font-size:24px;line-height:1">&times;</a>
-<a class="logo" href="index.html">SΞVG</a>
+<a href="./" aria-label="Close and go to the landing page" title="Close" style="position:absolute;top:14px;right:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--mute);text-decoration:none;font-size:24px;line-height:1">&times;</a>
+<a class="logo" href="./">SΞVG</a>
 <h1><span id="title">Sign in</span><small>/ Fill out the form</small></h1>
 <form id="f-login">
 <label>Email address<input id="email" type="email" required autocomplete="username"></label>
@@ -77,11 +78,11 @@ $('f-register').onsubmit = async e => {
     if (signIn.error) return say('Account created. Please sign in.');
   }
   await window.logSignIn?.().catch(() => {});
-  location.href = 'member.html';
+  location.href = 'member';
 };
 $('f-forgot').onsubmit = async e => {
   e.preventDefault(); say('Sending...');
-  const { error } = await sb.auth.resetPasswordForEmail($('f-email').value.trim(), { redirectTo: new URL('reset.html', location.href).href });
+  const { error } = await sb.auth.resetPasswordForEmail($('f-email').value.trim(), { redirectTo: new URL('reset', location.href).href });
   say(error ? friendly(error) : 'Check your email for the reset link.');
 };
 let signingIn = false;

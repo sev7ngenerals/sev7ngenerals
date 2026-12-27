@@ -20,7 +20,7 @@ function capitals(input) {
   });
 }
 
-const pageFor = role => role === 'Admin' ? 'admin.html' : role === 'Leader' ? 'leader.html' : 'member.html';
+const pageFor = role => role === 'Admin' ? 'admin' : role === 'Leader' ? 'leader' : 'member';
 
 // The signed-in person's profile, or null
 async function getProfile() {
@@ -33,17 +33,17 @@ async function getProfile() {
 // Sends visitors who may not see a page somewhere else. No roles listed = any signed-in account
 async function requireRole(...roles) {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { location.href = 'login.html'; return null; }
+  if (!session) { location.href = 'login'; return null; }
   const { data: p, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
   if (error) return null; // weak connection: stay on this page
-  if (!p) { await sb.auth.signOut({ scope: 'local' }); location.href = 'login.html'; return null; } // account was deleted
+  if (!p) { await sb.auth.signOut({ scope: 'local' }); location.href = 'login'; return null; } // account was deleted
   if (roles.length && !roles.includes(p.role)) { location.href = pageFor(p.role); return null; }
   return p;
 }
 
 async function logout() {
   await sb.auth.signOut();
-  location.href = 'login.html';
+  location.href = 'login';
 }
 
 // Remembers a sign-in for the "Recent activity" list

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
   <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://kutbdrxdhcgbefishgoj.supabase.co wss://kutbdrxdhcgbefishgoj.supabase.co; object-src 'none'; base-uri 'self'">
@@ -305,7 +306,7 @@
         <!-- Auth Trigger (Desktop) -->
         <a
           id="nav-auth-btn"
-          href="login.html"
+          href="login"
           class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs font-display font-bold tracking-[0.18em] uppercase bg-purple-950/40 text-purple-100 border border-purple-500/40 hover:border-purple-400 hover:bg-purple-900/40 transition-all"
         >
           Login
@@ -318,9 +319,9 @@
               <span id="nav-user-tag"></span><span aria-hidden="true">▾</span>
             </summary>
             <div class="absolute right-0 mt-2 w-44 p-2 rounded-xl bg-[#120521] border border-purple-500/40 shadow-xl z-50">
-              <a id="nav-admin-btn" href="admin.html" class="hidden block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Admin Page</a>
-              <a id="nav-leader-btn" href="leader.html" class="hidden block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Leader Page</a>
-              <a id="nav-profile-btn" href="member.html" class="block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Member Page</a>
+              <a id="nav-admin-btn" href="admin" class="hidden block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Admin Page</a>
+              <a id="nav-leader-btn" href="leader" class="hidden block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Leader Page</a>
+              <a id="nav-profile-btn" href="member" class="block px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-purple-100 hover:bg-purple-700/40">Member Page</a>
               <button onclick="logoutUser()" class="w-full text-left px-3 py-2 rounded-lg text-[11px] font-display font-bold uppercase tracking-widest text-fuchsia-300 hover:bg-purple-700/40 border-t border-purple-500/20">Logout</button>
             </div>
           </details>
@@ -367,7 +368,7 @@
       <a href="#shop" class="block text-sm uppercase tracking-widest text-purple-100 hover:text-purple-400">Shop</a>
       <button
         id="mobile-auth-btn"
-        onclick="location.href='login.html';"
+        onclick="location.href='login';"
         class="w-full py-3 rounded-lg text-xs font-display font-bold tracking-[0.2em] uppercase bg-purple-950/50 border border-purple-500/40 text-purple-100"
       >
         Login / Register

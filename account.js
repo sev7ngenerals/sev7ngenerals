@@ -9,11 +9,11 @@
   let menu = document.getElementById('user-menu'); // landing page already has one
   if (menu) {
     menu.querySelector('summary').insertAdjacentHTML('afterbegin', face);
-    menu.querySelector('div').insertAdjacentHTML('afterbegin', `<a href="account.html" class="${item}">My account</a>`);
+    menu.querySelector('div').insertAdjacentHTML('afterbegin', `<a href="account" class="${item}">My account</a>`);
   } else {
     const bar = document.querySelector('header') || document.querySelector('body > div > div');
-    const links = [['index.html', 'Landing page', true], ['admin.html', 'Admin page', p.role === 'Admin'],
-      ['leader.html', 'Leader page', p.role !== 'User'], ['member.html', 'Member page', true], ['account.html', 'My account', true]];
+    const links = [['./', 'Landing page', true], ['admin', 'Admin page', p.role === 'Admin'],
+      ['leader', 'Leader page', p.role !== 'User'], ['member', 'Member page', true], ['account', 'My account', true]];
     bar.lastElementChild.outerHTML = `<details id="user-menu" class="relative">
       <summary class="list-none cursor-pointer flex items-center gap-2 px-3 py-2 rounded-lg bg-purple-600/20 border border-purple-400/40 text-xs font-bold text-white">${face}<span>${esc(p.gamer_tag)}</span><span aria-hidden="true">▾</span></summary>
       <div class="absolute right-0 mt-2 w-44 p-2 rounded-xl bg-[#120521] border border-purple-500/40 shadow-xl">

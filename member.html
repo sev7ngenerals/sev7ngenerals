@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
   <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://kutbdrxdhcgbefishgoj.supabase.co wss://kutbdrxdhcgbefishgoj.supabase.co; object-src 'none'; base-uri 'self'">
@@ -29,15 +30,15 @@
       </div>
       </div>
       <div class="flex gap-2">
-        <a id="nav-landing" href="index.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing Page</a>
-        <a id="nav-leader" href="leader.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Leader</a>
-        <a id="nav-admin" href="admin.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-fuchsia-500/40 text-fuchsia-200">Admin</a>
+        <a id="nav-landing" href="./" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing Page</a>
+        <a id="nav-leader" href="leader" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Leader</a>
+        <a id="nav-admin" href="admin" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-fuchsia-500/40 text-fuchsia-200">Admin</a>
         <button onclick="logout()" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Logout</button>
       </div>
     </div>
 
     <div id="go-leader" class="hidden">
-      <a href="leader.html" class="block text-center px-4 py-3 rounded-lg font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Open Leader Dashboard</a>
+      <a href="leader" class="block text-center px-4 py-3 rounded-lg font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Open Leader Dashboard</a>
     </div>
 
   </div>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://kutbdrxdhcgbefishgoj.supabase.co; object-src 'none'; base-uri 'self'">
@@ -15,7 +16,7 @@
 </head>
 <body>
 <main class="card">
-<a class="logo" href="index.html">SΞVG</a>
+<a class="logo" href="./">SΞVG</a>
 <h1>New password<small>/ Fill out the form</small></h1>
 <form id="f">
 <label>New password<input id="p" type="password" required maxlength="64" autocomplete="new-password"></label>

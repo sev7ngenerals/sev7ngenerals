@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
   <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://kutbdrxdhcgbefishgoj.supabase.co; object-src 'none'; base-uri 'self'">
@@ -26,8 +27,8 @@
         <h1 id="leader-tag" class="mt-2 font-display italic font-bold uppercase text-3xl text-white">SΞVG Division Lead</h1>
       </div>
       <div class="flex flex-wrap gap-2">
-        <a href="index.html" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing</a>
-        <a href="member.html" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Member</a>
+        <a href="./" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing</a>
+        <a href="member" class="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Member</a>
         <button onclick="logout()" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Logout</button>
       </div>
     </header>
