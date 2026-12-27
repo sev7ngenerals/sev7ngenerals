@@ -4,7 +4,15 @@
   document.querySelector('body > div').insertAdjacentHTML('beforeend', `<section class="glass-card rounded-2xl p-6">
   <h2 class="font-display font-bold text-xl text-white mb-3">Apply to become an official member</h2>
   <form id="apply" class="space-y-3"><label class="block text-sm text-purple-300" for="apply-game">Which game roster do you want to join?</label><select id="apply-game" name="game" required class="w-full px-3 py-2 rounded bg-[#120521]"><option value="" disabled selected>Choose a game</option>${GAMES.map(g => `<option>${g}</option>`).join('')}</select>
-  <textarea name="message" maxlength="1000" required aria-label="About you" placeholder="Tell us about yourself and your game experience" class="w-full px-3 py-2 rounded bg-[#120521]"></textarea>
+  <div class="grid sm:grid-cols-2 gap-3">${[
+    ['ign', 'In-game name or ID', 'text', 'maxlength="40" required'],
+    ['rank', 'Current rank', 'text', 'maxlength="30" required'],
+    ['role', 'Main role or position', 'text', 'maxlength="40"'],
+    ['matches', 'Matches played', 'number', 'min="0" max="9999999" step="1"'],
+    ['wins', 'Wins', 'number', 'min="0" max="9999999" step="1"'],
+    ['kd', 'K/D ratio (or KDA)', 'number', 'min="0" max="999" step="any"']
+  ].map(([name, label, type, rules]) => `<label class="block text-sm text-purple-300">${label}<input name="${name}" type="${type}" ${rules} class="w-full mt-1 px-3 py-2 rounded bg-[#120521] text-white"></label>`).join('')}</div>
+  <textarea name="message" maxlength="600" required aria-label="About you" placeholder="Tell us about yourself and your game experience" class="w-full px-3 py-2 rounded bg-[#120521]"></textarea>
   <button class="w-full py-2 rounded bg-purple-600">Send application</button></form><p id="apply-msg" role="status" class="text-sm text-fuchsia-300 mt-2"></p></section>`);
   const form = document.getElementById('apply'), msg = document.getElementById('apply-msg');
   const sent = () => { form.hidden = true; msg.textContent = 'Your application was sent. A leader will review it.'; };
@@ -12,7 +20,8 @@
   if (data?.length) return sent();
   form.onsubmit = async e => {
     e.preventDefault();
-    const { error } = await sb.from('applications').insert({ gamer_tag: p.gamer_tag, contact: p.email, game: form.elements.game.value, message: form.elements.message.value.trim() });
+    const { error } = await sb.from('applications').insert({ gamer_tag: p.gamer_tag, contact: p.email, game: form.elements.game.value, message: [['In-game name', 'ign'], ['Rank', 'rank'], ['Role', 'role'], ['Matches', 'matches'], ['Wins', 'wins'], ['K/D', 'kd'], ['About', 'message']]
+      .map(([label, name]) => `${label}: ${form.elements[name].value.trim() || '-'}`).join('\n') });
     if (error) msg.textContent = 'Could not send. ' + error.message; else sent();
   };
 })();
@@ -34,7 +43,7 @@
     document.getElementById('apps-title').textContent = `Applications (${list.length})`;
     box.innerHTML = list.map(a => `<article class="border-t border-purple-500/20 pt-3">
       <strong class="text-white">${esc(a.gamer_tag)}</strong> · ${esc(a.game)}
-      <div class="text-purple-300">${esc(a.contact)}</div><p class="break-words">${esc(a.message)}</p>
+      <div class="text-purple-300">${esc(a.contact)}</div><p class="whitespace-pre-line break-words">${esc(a.message)}</p>
       <div class="flex gap-2 mt-2"><button type="button" data-ok="${Number(a.id)}" class="px-4 py-2 rounded bg-emerald-700 text-white">Confirm</button>
       <button type="button" data-no="${Number(a.id)}" class="px-4 py-2 rounded border border-rose-400 text-rose-300">Decline</button></div></article>`).join('') || 'No one is waiting.';
   };
