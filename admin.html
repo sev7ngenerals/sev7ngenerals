@@ -74,6 +74,20 @@
 let me;
 async function setRole(id, role) { const { error } = await sb.from('profiles').update(role === 'User' ? { role } : { role, approved: true }).eq('id', id); if (error) alert(error.message); loadAdminData(); }
 async function removeUser(id) { if (!confirm('Remove from the clan? The account can still log in.')) return; const { error } = await sb.from('profiles').update({ approved: false, role: 'User' }).eq('id', id); if (error) alert(error.message); loadAdminData(); }
+async function deleteAccount(id) {
+  if (!confirm('Delete this account and all its data for good? This cannot be undone.')) return;
+  const { data: files, error } = await sb.rpc('files_of', { uid: id });
+  if (error) return alert(error.message);
+  for (const bucket of ['avatars', 'chat']) {
+    const paths = files.filter(f => f.bucket === bucket).map(f => f.path);
+    if (!paths.length) continue;
+    const removed = await sb.storage.from(bucket).remove(paths);
+    if (removed.error) return alert(removed.error.message);
+  }
+  const gone = await sb.from('profiles').delete().eq('id', id).select();
+  if (gone.error || !gone.data.length) return alert(gone.error?.message || 'Could not delete.');
+  loadAdminData();
+}
 async function loadAdminData() {
   me = me || await requireRole('Admin'); if (!me) return;
   const { data } = await sb.from('profiles').select('*').order('gamer_tag');
@@ -83,7 +97,7 @@ async function loadAdminData() {
   document.getElementById('count-reg').textContent = count || 0;
   document.getElementById('count-admins').textContent = list.filter(u => u.role !== 'User').length;
   document.getElementById('admin-rows').innerHTML = list.map(u => `<tr><td class="px-4 py-3 text-white">${esc(u.gamer_tag)}</td><td class="px-4 py-3">${esc(u.email)}</td><td class="px-4 py-3">${esc(u.main_game)}</td><td class="px-4 py-3">${u.approved ? u.role : 'Applicant'}</td>
-    <td class="px-4 py-3 text-right space-x-2">${u.id === me.id ? 'You' : ['Admin','Leader','User'].map(r => `<button onclick="setRole('${u.id}','${r}')" class="text-fuchsia-300">${r}</button>`).join(' ') + ` <button onclick="removeUser('${u.id}')" class="text-rose-300">Remove from clan</button>`}</td></tr>`).join('');
+    <td class="px-4 py-3 text-right space-x-2">${u.id === me.id ? 'You' : ['Admin','Leader','User'].map(r => `<button onclick="setRole('${u.id}','${r}')" class="text-fuchsia-300">${r}</button>`).join(' ') + ` <button onclick="removeUser('${u.id}')" class="text-rose-300">Remove from clan</button> <button onclick="deleteAccount('${u.id}')" class="text-rose-400 font-bold">Delete account</button>`}</td></tr>`).join('');
 }
 loadAdminData();
 </script>
