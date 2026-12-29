@@ -5,8 +5,11 @@
   const COLOURS = { Beauty: 'brightness(1.08) contrast(.94) saturate(1.1) blur(.6px)', Warm: 'sepia(.3) saturate(1.4)',
     Cool: 'hue-rotate(15deg) saturate(1.1) brightness(1.05)', 'B&W': 'grayscale(1) contrast(1.15)',
     Vintage: 'sepia(.65) contrast(.9) brightness(1.05)', Neon: 'saturate(2.6) contrast(1.3) hue-rotate(-25deg)', Invert: 'invert(1)' };
+  // [blend mode, colour, strength]: colour washes, which also work on iPhone
+  const WASHES = { White: ['screen', '#ffffff', .25], 'Super White': ['screen', '#f4f8ff', .42], Rosy: ['soft-light', '#ff5c9d', .8],
+    Peach: ['soft-light', '#ff9a6b', .9], Gold: ['soft-light', '#ffc400', .85], Ice: ['soft-light', '#49b6ff', .9], Night: ['multiply', '#6b5cff', .55] };
   const FACE = ['Shades', 'Crown', 'Puppy', 'Cat', 'Clown'];
-  const NAMES = ['None', ...Object.keys(COLOURS), 'SΞVG', 'Mirror', 'Pixel', 'Glitch', 'Sparkles', 'Hearts', ...FACE];
+  const NAMES = ['None', ...Object.keys(WASHES), 'Glow', ...Object.keys(COLOURS), 'SΞVG', 'Mirror', 'Pixel', 'Glitch', 'Sparkles', 'Hearts', ...FACE];
   let chosen = 'None', detector, loading;
 
   const loadFaces = say => loading ||= (async () => {
@@ -76,6 +79,15 @@
       g.drawImage(video, 0, 0, w, h);
       g.restore();
       const t = performance.now();
+      if (WASHES[chosen]) {
+        const [mode, colour, strength] = WASHES[chosen];
+        g.save(); g.globalCompositeOperation = mode; g.globalAlpha = strength; g.fillStyle = colour; g.fillRect(0, 0, w, h); g.restore();
+      }
+      if (chosen === 'Glow') {
+        // a tiny copy stretched back up makes a soft bloom
+        small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height);
+        g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = .45; g.drawImage(small, 0, 0, w, h); g.restore();
+      }
       if (chosen === 'SΞVG') {
         g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = '#a855f7'; g.fillRect(0, 0, w, h); g.restore();
         g.strokeStyle = '#c084fc'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
