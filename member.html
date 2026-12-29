@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
   <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://kutbdrxdhcgbefishgoj.supabase.co wss://kutbdrxdhcgbefishgoj.supabase.co; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://kutbdrxdhcgbefishgoj.supabase.co wss://kutbdrxdhcgbefishgoj.supabase.co https://cdn.jsdelivr.net https://storage.googleapis.com; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SEV7N GENERALS (SΞVG) — Clan Member Page</title>
@@ -18,7 +17,6 @@
     .glass-card { background: rgba(16, 6, 28, 0.72); border: 1px solid rgba(168, 85, 247, 0.35); }
   </style>
 <link rel="stylesheet" href="effects.css">
-<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-maskable.png"><link rel="manifest" href="manifest.webmanifest">
 </head>
 <body class="min-h-screen p-4 sm:p-8">
   <div class="max-w-3xl mx-auto space-y-6">
@@ -31,15 +29,15 @@
       </div>
       </div>
       <div class="flex gap-2">
-        <a id="nav-landing" href="./" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing Page</a>
-        <a id="nav-leader" href="leader" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Leader</a>
-        <a id="nav-admin" href="admin" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-fuchsia-500/40 text-fuchsia-200">Admin</a>
+        <a id="nav-landing" href="index.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Landing Page</a>
+        <a id="nav-leader" href="leader.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-purple-500/40 text-purple-200">Leader</a>
+        <a id="nav-admin" href="admin.html" class="hidden px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest border border-fuchsia-500/40 text-fuchsia-200">Admin</a>
         <button onclick="logout()" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Logout</button>
       </div>
     </div>
 
     <div id="go-leader" class="hidden">
-      <a href="leader" class="block text-center px-4 py-3 rounded-lg font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Open Leader Dashboard</a>
+      <a href="leader.html" class="block text-center px-4 py-3 rounded-lg font-display font-bold uppercase tracking-widest bg-purple-600 text-white">Open Leader Dashboard</a>
     </div>
 
   </div>
@@ -59,10 +57,10 @@ async function loadProfile() {
 }
 loadProfile(); setInterval(loadProfile, 15000);
 </script>
-<script src="game-form.js"></script>
-<script src="apply.js?v=9"></script>
+<script src="apply.js?v=13"></script>
 <script src="account.js?v=20"></script>
-<script src="chat.js?v=23"></script>
+<script src="filters.js?v=1"></script>
+<script src="chat.js?v=22"></script>
 <script src="inbox.js?v=3"></script>
 <script src="fx.js"></script>
 </body>
