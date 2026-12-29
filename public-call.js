@@ -134,8 +134,8 @@
     ids.filter(id => id > myId && !peers.has(id)).forEach(offer);
     draw();
   };
-  const heart = id => {
-    const h = Object.assign(document.createElement('span'), { className: 'hrt', textContent: '♥' });
+  const heart = (id, emoji) => {
+    const h = Object.assign(document.createElement('span'), { className: 'hrt', textContent: sevgReactions.clean(emoji) });
     tileOf(id)?.append(h); setTimeout(() => h.remove(), 1500);
   };
   const muted = () => !mic.getAudioTracks()[0].enabled;
@@ -181,7 +181,7 @@
     await sb.realtime.setAuth();
     channel = sb.channel('voice:public', { config: { private: true, presence: { key: myId } } });
     channel.on('broadcast', { event: 'signal' }, e => handle(e.payload))
-      .on('broadcast', { event: 'heart' }, e => heart(e.payload.from))
+      .on('broadcast', { event: 'heart' }, e => heart(e.payload.from, e.payload.emoji))
       .on('presence', { event: 'sync' }, () => channel && sync())
       .subscribe(async status => {
         if (status === 'SUBSCRIBED') { say(''); await track(); }
@@ -197,7 +197,7 @@
   $('pv-cam').onclick = () => mic && share('cam', () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }));
   $('pv-screen').hidden = !navigator.mediaDevices.getDisplayMedia;
   $('pv-screen').onclick = () => mic && share('screen', () => navigator.mediaDevices.getDisplayMedia({ video: true }));
-  $('pv-heart').onclick = () => { channel?.send({ type: 'broadcast', event: 'heart', payload: { from: myId } }); heart(myId); };
+  sevgReactions($('pv-heart'), emoji => { channel?.send({ type: 'broadcast', event: 'heart', payload: { from: myId, emoji } }); heart(myId, emoji); });
   $('pv-deaf').onclick = () => { deaf = !deaf; peers.forEach(p => p.audio.muted = deaf); $('pv-deaf').classList.toggle('off', deaf); };
   $('pv-hear').onclick = () => { ctx?.resume(); peers.forEach(p => p.audio.play().then(() => $('pv-hear').hidden = true).catch(() => {})); };
   $('pv-leave').onclick = () => leave();

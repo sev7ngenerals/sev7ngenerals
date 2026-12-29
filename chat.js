@@ -421,18 +421,16 @@ const RELAY = [
     ctx.createMediaStreamSource(stream).connect(a);
     meters.set(id, a);
   };
-  const pop = id => {
-    const h = el('span', 'heart', '❤');
+  const pop = (id, emoji) => {
+    const h = el('span', 'heart', sevgReactions.clean(emoji));
     $('tiles').querySelector(`[data-peer="${CSS.escape(id)}"]`)?.append(h);
     setTimeout(() => h.remove(), 1500);
   };
-  let lastHeart = 0;
-  $('heart').onclick = () => {
-    if (!channel || Date.now() - lastHeart < 700) return;
-    lastHeart = Date.now();
-    channel.send({ type: 'broadcast', event: 'heart', payload: { from: myId } });
-    pop(myId);
-  };
+  sevgReactions($('heart'), emoji => {
+    if (!channel) return;
+    channel.send({ type: 'broadcast', event: 'heart', payload: { from: myId, emoji } });
+    pop(myId, emoji);
+  });
   const showCall = on => { $('call').hidden = !on; $('ch').classList.toggle('full', on); $('back').hidden = on; };
   $('to-chat').onclick = () => showCall(false);
   $('back').onclick = () => showCall(true);
@@ -595,7 +593,7 @@ const RELAY = [
     await sb.realtime.setAuth();
     channel = sb.channel(`voice:${room}`, { config: { private: true, presence: { key: myId } } });
     channel.on('broadcast', { event: 'signal' }, e => handle(e.payload))
-      .on('broadcast', { event: 'heart' }, e => pop(e.payload.from))
+      .on('broadcast', { event: 'heart' }, e => pop(e.payload.from, e.payload.emoji))
       .on('presence', { event: 'sync' }, () => channel && sync())
       .subscribe(async status => {
         if (status === 'SUBSCRIBED') {
