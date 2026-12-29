@@ -15,6 +15,10 @@
   style.textContent = `.react-tray{position:fixed;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:max-content;max-width:92vw;padding:8px;border-radius:22px;background:#1b0b2e;border:1px solid #a855f7}
   .react-tray[hidden]{display:none}
   .react-tray button,.react-tray input{width:40px;height:40px;border:0;border-radius:50%;background:#ffffff14;color:#fff;font-size:22px;text-align:center;padding:0}`;
+  // Heavy blurs behind live video make phones lag, so they are switched off
+  style.textContent += `#call::before{animation:none!important;filter:none!important;opacity:.25!important}
+  .tile::before,.pt::before{filter:none!important;opacity:.2!important}
+  #call *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}`;
   document.head.append(style);
 
   window.sevgReactions = (button, pick) => {

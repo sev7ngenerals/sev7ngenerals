@@ -107,8 +107,8 @@
         for (const face of detector.detectForVideo(video, t).detections) sticker(g, face.keypoints, w, h);
     };
     draw();
-    const timer = setInterval(draw, 33);
-    const out = canvas.captureStream(30), track = out.getVideoTracks()[0], stop = track.stop.bind(track);
+    const timer = setInterval(draw, 42);
+    const out = canvas.captureStream(24), track = out.getVideoTracks()[0], stop = track.stop.bind(track);
     // Turning the camera off also releases the real camera and hides the picker
     track.stop = () => { clearInterval(timer); cam.getTracks().forEach(c => c.stop()); video.srcObject = null; bar.remove(); stop(); };
     cam.getVideoTracks()[0].onended = () => { const ended = track.onended; track.stop(); ended?.(); };

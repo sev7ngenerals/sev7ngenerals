@@ -445,6 +445,10 @@ const RELAY = [
     $('tiles').replaceChildren(...people.map(([id, metas]) => {
       const p = metas.at(-1), tile = el('div', 'tile'), state = id === myId ? '' : peers.get(id)?.pc.connectionState;
       tile.dataset.peer = id;
+      const sig = JSON.stringify([p.name, p.avatar, p.muted, p.video, state, source, (id === myId ? video : peers.get(id)?.video?.getVideoTracks()[0])?.id]);
+      const old = $('tiles').querySelector(`[data-peer="${CSS.escape(id)}"]`);
+      if (old?.dataset.sig === sig) return old;
+      tile.dataset.sig = sig;
       if (p.avatar) tile.style.setProperty('--pic', picture(p.avatar));
       const stream = id === myId ? video && new MediaStream([video]) : peers.get(id)?.video;
       if (p.video && stream) {
@@ -551,7 +555,7 @@ const RELAY = [
       if (channel) setVideo(next, from); else next.stop();
     } catch { note(from === 'cam' ? 'Could not open the camera.' : 'Screen sharing was not started.'); }
   };
-  $('cam').onclick = () => share('cam', () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }).then(cam => window.filterCamera ? window.filterCamera(cam).catch(() => cam) : cam));
+  $('cam').onclick = () => share('cam', () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 24 } } }).then(cam => window.filterCamera ? window.filterCamera(cam).catch(() => cam) : cam));
   $('screen').hidden = !navigator.mediaDevices.getDisplayMedia; // most phones cannot share the screen
   $('screen').onclick = () => share('screen', () => navigator.mediaDevices.getDisplayMedia({ video: true }));
 
@@ -601,7 +605,7 @@ const RELAY = [
           timer = setInterval(() => {
             talking();
             $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-          }, 100);
+          }, 250);
           await track();
           if (wantCamera) $('cam').click();
           $('call-info').textContent = '';

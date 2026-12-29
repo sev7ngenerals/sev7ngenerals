@@ -112,6 +112,10 @@
     $('pv-tiles').replaceChildren(...people.map(([id, metas]) => {
       const p = metas.at(-1), tile = Object.assign(document.createElement('div'), { className: 'pt' });
       tile.dataset.peer = id;
+      const sig = JSON.stringify([p.name, p.avatar, p.muted, p.video, source, (id === myId ? video : peers.get(id)?.video?.getVideoTracks()[0])?.id]);
+      const old = $('pv-tiles').querySelector(`[data-peer="${CSS.escape(id)}"]`);
+      if (old?.dataset.sig === sig) return old;
+      tile.dataset.sig = sig;
       if (p.avatar) tile.style.setProperty('--pic', `url("${encodeURI(p.avatar)}")`);
       const stream = id === myId ? video && new MediaStream([video]) : peers.get(id)?.video;
       if (p.video && stream) {
@@ -194,7 +198,7 @@
     const t = mic.getAudioTracks()[0]; t.enabled = !t.enabled;
     $('pv-mute').classList.toggle('off', !t.enabled); track(); draw();
   };
-  $('pv-cam').onclick = () => mic && share('cam', () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }));
+  $('pv-cam').onclick = () => mic && share('cam', () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 24 } } }));
   $('pv-screen').hidden = !navigator.mediaDevices.getDisplayMedia;
   $('pv-screen').onclick = () => mic && share('screen', () => navigator.mediaDevices.getDisplayMedia({ video: true }));
   sevgReactions($('pv-heart'), emoji => { channel?.send({ type: 'broadcast', event: 'heart', payload: { from: myId, emoji } }); heart(myId, emoji); });
